@@ -221,6 +221,9 @@ export const financeTools = {
     } else if (period === 'this_month') {
       filterStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
       filterEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+    } else if (period === 'all' || period === 'general') {
+      filterStart = new Date(0);
+      filterEnd = new Date(8640000000000000);
     } else if (period === 'custom' && start_date) {
       filterStart = new Date(start_date);
       if (end_date) filterEnd = new Date(end_date);
@@ -247,15 +250,33 @@ export const financeTools = {
     const balance = totalIncome - totalExpense;
     const curr = store.getSettings().currency || 'MXN';
 
+    // Calculate all-time general totals
+    let allIncome = 0;
+    let allExpense = 0;
+    allTxs.forEach(tx => {
+      if (tx.type === 'income') allIncome += tx.amount;
+      else allExpense += tx.amount;
+    });
+    const allBalance = allIncome - allExpense;
+
+    let periodLabel = period === 'all' || period === 'general' ? 'General' : (period === 'today' ? 'Hoy' : (period === 'this_week' ? 'Esta semana' : 'Este mes'));
+    const summary = period === 'all' || period === 'general'
+      ? `Resumen General: Ingresos totales: ${formatCurrency(totalIncome, curr)} | Gastos totales: ${formatCurrency(totalExpense, curr)} | Balance General: ${formatCurrency(balance, curr)}.`
+      : `Resumen (${periodLabel}): Ingresos: ${formatCurrency(totalIncome, curr)} | Gastos: ${formatCurrency(totalExpense, curr)} | Balance del mes: ${formatCurrency(balance, curr)}. (Balance General Acumulado: ${formatCurrency(allBalance, curr)}).`;
+
     return {
       success: true,
       period,
       total_income: totalIncome,
       total_expense: totalExpense,
       balance,
+      general_income: allIncome,
+      general_expense: allExpense,
+      general_balance: allBalance,
       category_breakdown: categoryBreakdown,
       transaction_count: filtered.length,
-      summary: `Resumen (${period}): Ingresos: ${formatCurrency(totalIncome, curr)} | Gastos: ${formatCurrency(totalExpense, curr)} | Balance: ${formatCurrency(balance, curr)}.`
+      general_count: allTxs.length,
+      summary
     };
   },
 

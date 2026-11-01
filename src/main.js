@@ -127,7 +127,7 @@ class JarvisApp {
           <div class="quick-prompts-bar">
             <button class="chip" data-prompt="Gasté 150 pesos en tacos">🌮 Gasté $150 en tacos</button>
             <button class="chip" data-prompt="Cargué 400 de gasolina">⛽ $400 gasolina</button>
-            <button class="chip" data-prompt="¿Cuál es mi balance de este mes?">📊 Balance del mes</button>
+            <button class="chip" data-prompt="¿Cuál es mi balance general y del mes?">📊 Balance General</button>
             <button class="chip" data-prompt="Agendar reunión con el equipo mañana a las 10am">📅 Agendar reunión</button>
             <button class="chip" data-prompt="¿Qué tengo programado para hoy?">📋 ¿Qué tengo hoy?</button>
           </div>
@@ -2011,74 +2011,162 @@ class JarvisApp {
     const transactions = store.getTransactions();
     const currency = store.getSettings().currency || 'MXN';
 
-    // Calculate month stats
+    if (!this.activeFinancePeriod) {
+      this.activeFinancePeriod = 'general';
+    }
+    const isGeneral = this.activeFinancePeriod === 'general';
+
+    // 1. Calculate General (All-time) stats
+    let totalGeneralIncome = 0;
+    let totalGeneralExpense = 0;
+    const generalCatMap = {};
+
+    transactions.forEach(t => {
+      if (t.type === 'income') {
+        totalGeneralIncome += t.amount;
+      } else {
+        totalGeneralExpense += t.amount;
+        generalCatMap[t.category] = (generalCatMap[t.category] || 0) + t.amount;
+      }
+    });
+    const generalBalance = totalGeneralIncome - totalGeneralExpense;
+
+    // 2. Calculate Month stats
     const now = new Date();
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
+    const rawMonthName = new Intl.DateTimeFormat('es-MX', { month: 'long' }).format(now);
+    const monthName = rawMonthName.charAt(0).toUpperCase() + rawMonthName.slice(1);
 
     const monthTxs = transactions.filter(t => {
       const d = new Date(t.date);
       return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
     });
 
-    let totalIncome = 0;
-    let totalExpense = 0;
-    const catMap = {};
+    let totalMonthIncome = 0;
+    let totalMonthExpense = 0;
+    const monthCatMap = {};
 
     monthTxs.forEach(t => {
       if (t.type === 'income') {
-        totalIncome += t.amount;
+        totalMonthIncome += t.amount;
       } else {
-        totalExpense += t.amount;
-        catMap[t.category] = (catMap[t.category] || 0) + t.amount;
+        totalMonthExpense += t.amount;
+        monthCatMap[t.category] = (monthCatMap[t.category] || 0) + t.amount;
       }
     });
+    const monthBalance = totalMonthIncome - totalMonthExpense;
 
-    const balance = totalIncome - totalExpense;
+    // Active period variables for display
+    const activeBalance = isGeneral ? generalBalance : monthBalance;
+    const activeIncome = isGeneral ? totalGeneralIncome : totalMonthIncome;
+    const activeExpense = isGeneral ? totalGeneralExpense : totalMonthExpense;
+    const activeCatMap = isGeneral ? generalCatMap : monthCatMap;
+    const activeTxs = isGeneral ? transactions : monthTxs;
+    const activeTxCount = activeTxs.length;
+
+    // The secondary "other" balance to show in the comparison banner
+    const otherBalance = isGeneral ? monthBalance : generalBalance;
 
     // Render Hero Card
     const balanceCard = document.getElementById('balanceCard');
     if (balanceCard) {
+      const isPositive = activeBalance >= 0;
       balanceCard.innerHTML = `
-        <div class="balance-label">Balance de ${new Intl.DateTimeFormat('es-MX', { month: 'long' }).format(now)}</div>
-        <div class="balance-amount">
-          ${formatCurrency(balance, currency)}
+        <!-- Period Switcher: General vs Mes -->
+        <div class="finance-period-selector" id="financePeriodSelector">
+          <button type="button" class="finance-period-pill ${isGeneral ? 'active' : ''}" data-period="general">
+            <span>🌐</span> Balance General
+          </button>
+          <button type="button" class="finance-period-pill ${!isGeneral ? 'active' : ''}" data-period="month">
+            <span>📅</span> ${monthName}
+          </button>
+        </div>
+
+        <!-- Main Balance -->
+        <div class="balance-label">
+          <span>${isGeneral ? 'Balance General Acumulado' : `Balance de ${monthName} ${currentYear}`}</span>
+          <span class="badge-balance-type ${isGeneral ? '' : 'month'}">${isGeneral ? 'Histórico Total' : 'Mes en curso'}</span>
+        </div>
+        <div class="balance-amount ${isPositive ? 'positive' : 'negative'}">
+          ${formatCurrency(activeBalance, currency)}
           <span class="balance-currency">${currency}</span>
         </div>
+
+        <!-- Dual Comparison Banner: Shows the other period's metrics at a glance -->
+        <div class="balance-comparison-banner" id="btnToggleBalancePeriod" title="Toca para alternar vista">
+          <div class="comparison-left">
+            <span class="comparison-icon">${isGeneral ? '📅' : '🌐'}</span>
+            <span class="comparison-title">${isGeneral ? `Mes actual (${monthName}):` : 'Balance General Acumulado:'}</span>
+          </div>
+          <div class="comparison-right">
+            <span class="comparison-val ${otherBalance >= 0 ? 'positive' : 'negative'}">
+              ${otherBalance >= 0 ? '+' : ''}${formatCurrency(otherBalance, currency)}
+            </span>
+            <span class="comparison-arrow">⇄</span>
+          </div>
+        </div>
+
+        <!-- Pills Row: Ingresos y Gastos -->
         <div class="balance-pills-row">
           <div class="summary-pill">
             <div class="pill-icon income">↑</div>
             <div class="pill-info">
-              <span class="pill-label">Ingresos</span>
-              <span class="pill-val">${formatCurrency(totalIncome, currency)}</span>
+              <span class="pill-label">${isGeneral ? 'Ingresos Totales' : 'Ingresos del Mes'}</span>
+              <span class="pill-val">${formatCurrency(activeIncome, currency)}</span>
             </div>
           </div>
           <div class="summary-pill">
             <div class="pill-icon expense">↓</div>
             <div class="pill-info">
-              <span class="pill-label">Gastos</span>
-              <span class="pill-val">${formatCurrency(totalExpense, currency)}</span>
+              <span class="pill-label">${isGeneral ? 'Gastos Totales' : 'Gastos del Mes'}</span>
+              <span class="pill-val">${formatCurrency(activeExpense, currency)}</span>
             </div>
           </div>
         </div>
+
+        <!-- Mini Stats Strip -->
+        <div class="balance-stats-mini-row">
+          <span>🧾 ${activeTxCount} movimiento${activeTxCount !== 1 ? 's' : ''} ${isGeneral ? 'en total' : 'este mes'}</span>
+          <span>•</span>
+          <span>${isGeneral ? (generalBalance >= 0 ? 'Fondo neto positivo' : 'Déficit acumulado') : (monthBalance >= 0 ? 'Superávit mensual' : 'Déficit mensual')}</span>
+        </div>
       `;
+
+      // Event listeners for period switching
+      balanceCard.querySelectorAll('.finance-period-pill').forEach(pill => {
+        pill.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const target = pill.getAttribute('data-period');
+          if (this.activeFinancePeriod !== target) {
+            this.activeFinancePeriod = target;
+            this.renderFinances();
+          }
+        });
+      });
+
+      document.getElementById('btnToggleBalancePeriod')?.addEventListener('click', () => {
+        this.activeFinancePeriod = isGeneral ? 'month' : 'general';
+        this.renderFinances();
+      });
     }
 
     // Render Category Breakdown
     const breakdownCard = document.getElementById('categoryBreakdownCard');
     if (breakdownCard) {
-      const categories = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const categories = Object.entries(activeCatMap).sort((a, b) => b[1] - a[1]);
+      const expenseCount = activeTxs.filter(t => t.type === 'expense').length;
       if (categories.length === 0) {
         breakdownCard.innerHTML = `
-          <div class="breakdown-title">Distribución de Gastos</div>
+          <div class="breakdown-title">Distribución de Gastos (${isGeneral ? 'Histórico General' : monthName})</div>
           <div style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 12px 0;">
-            No hay gastos registrados en el mes actual.
+            No hay gastos registrados ${isGeneral ? 'en el historial.' : 'en el mes actual.'}
           </div>
         `;
       } else {
         const maxCat = Math.max(...categories.map(c => c[1]));
         const rows = categories.map(([cat, amt]) => {
-          const pct = Math.round((amt / (totalExpense || 1)) * 100);
+          const pct = Math.round((amt / (activeExpense || 1)) * 100);
           const barWidth = Math.round((amt / (maxCat || 1)) * 100);
 
           return `
@@ -2095,7 +2183,7 @@ class JarvisApp {
         }).join('');
 
         breakdownCard.innerHTML = `
-          <div class="breakdown-title">Distribución de Gastos (${monthTxs.filter(t => t.type === 'expense').length} movimientos)</div>
+          <div class="breakdown-title">Distribución de Gastos (${isGeneral ? 'Histórico General' : monthName} — ${expenseCount} movimiento${expenseCount !== 1 ? 's' : ''})</div>
           ${rows}
         `;
       }

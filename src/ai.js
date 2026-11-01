@@ -170,11 +170,24 @@ function parseLocalIntent(userInput) {
   // 3. Finance: Summary / Balance
   if (/balance|finanzas|resumen|cu[aá]nto he gastado|cu[aá]nto dinero tengo|c[oó]mo van mis gastos/i.test(text)) {
     let period = 'this_month';
+    const isGeneral = /general|total|hist[oó]rico|todo|acumulado|cu[aá]nto dinero tengo/i.test(text);
     if (text.includes('hoy')) period = 'today';
     else if (text.includes('semana')) period = 'this_week';
+    else if (isGeneral) period = 'all';
 
     const toolResult = executeTool('get_financial_summary', { period });
     const curr = store.getSettings().currency || 'MXN';
+
+    let responseMsg = '';
+    if (period === 'all') {
+      responseMsg = `Tu balance general acumulado es de $${toolResult.balance.toFixed(2)} ${curr} (Ingresos totales: $${toolResult.total_income.toFixed(2)}, Gastos totales: $${toolResult.total_expense.toFixed(2)}).`;
+    } else if (period === 'this_month') {
+      responseMsg = `Tu balance de este mes es de $${toolResult.balance.toFixed(2)} ${curr} (Ingresos: $${toolResult.total_income.toFixed(2)}, Gastos: $${toolResult.total_expense.toFixed(2)}). Tu balance general acumulado es de $${toolResult.general_balance.toFixed(2)} ${curr}.`;
+    } else {
+      const pLabel = period === 'today' ? 'hoy' : 'esta semana';
+      responseMsg = `Tu balance de ${pLabel} es de $${toolResult.balance.toFixed(2)} ${curr} (Ingresos: $${toolResult.total_income.toFixed(2)}, Gastos: $${toolResult.total_expense.toFixed(2)}). Balance general: $${toolResult.general_balance.toFixed(2)} ${curr}.`;
+    }
+
     return {
       handled: true,
       toolResult: {
@@ -182,7 +195,7 @@ function parseLocalIntent(userInput) {
         args: { period },
         result: toolResult
       },
-      response: `Tu balance de ${period === 'today' ? 'hoy' : period === 'this_week' ? 'esta semana' : 'este mes'} es de $${toolResult.balance.toFixed(2)} ${curr} (Ingresos: $${toolResult.total_income.toFixed(2)}, Gastos: $${toolResult.total_expense.toFixed(2)}).`
+      response: responseMsg
     };
   }
 
