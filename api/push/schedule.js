@@ -3,7 +3,7 @@
 // message. This is the "exact time" path; cron.js is the fallback that also
 // covers recurring events and reminders too far ahead for a delayed message.
 
-import { getQStash, parseBody, getBaseUrl } from '../_lib/push.js';
+import { getRedis, withQStash, parseBody, getBaseUrl } from '../_lib/push.js';
 
 // QStash caps how far ahead a message can be delayed (7 days on the free plan).
 // Anything beyond this is left to the cron.
@@ -39,12 +39,12 @@ export default async function handler(req, res) {
 
     console.log(`[schedule] Scheduling QStash push to ${notifyUrl} in ${delaySeconds}s for event ${event.id}`);
 
-    await getQStash().publishJSON({
+    await withQStash(getRedis(), (qstash) => qstash.publishJSON({
       url: notifyUrl,
       body: { userId, event, reminderMinutes },
       delay: delaySeconds,
       deduplicationId: messageId,
-    });
+    }));
 
     return res.status(200).json({ success: true, scheduledFor: notifyAt.toISOString() });
   } catch (err) {

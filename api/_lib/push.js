@@ -29,10 +29,42 @@ export function getRedis() {
   });
 }
 
-export function getQStash() {
+export function getQStash(baseUrl = process.env.QSTASH_URL || undefined) {
   const token = process.env.QSTASH_TOKEN;
-  const baseUrl = process.env.QSTASH_URL || undefined;
   return new QStashClient({ token, ...(baseUrl ? { baseUrl } : {}) });
+}
+
+// QStash accounts live in one region; calling the wrong regional endpoint fails
+// with "user ... not found in this region". Try the configured URL first, then
+// every known region, and remember the one that works.
+const QSTASH_REGION_URLS = [
+  'https://qstash-us-east-1.upstash.io',
+  'https://qstash-eu-central-1.upstash.io',
+  'https://qstash.upstash.io',
+];
+const QSTASH_URL_CACHE_KEY = 'push:qstash:baseUrl';
+
+export async function withQStash(redis, fn) {
+  let cached = null;
+  try { cached = await redis.get(QSTASH_URL_CACHE_KEY); } catch { /* ignore */ }
+  const candidates = [...new Set([cached, process.env.QSTASH_URL, ...QSTASH_REGION_URLS].filter(Boolean))];
+
+  let lastErr;
+  for (const baseUrl of candidates) {
+    try {
+      const result = await fn(getQStash(baseUrl));
+      if (baseUrl !== cached) {
+        console.log(`[push] Using QStash endpoint ${baseUrl}`);
+        try { await redis.set(QSTASH_URL_CACHE_KEY, baseUrl, { ex: 60 * 60 * 24 * 30 }); } catch { /* ignore */ }
+      }
+      return result;
+    } catch (err) {
+      lastErr = err;
+      if (!/not found in this region|wrong region|region/i.test(String(err?.message || err))) throw err;
+      console.warn(`[push] QStash region mismatch at ${baseUrl}, trying next`);
+    }
+  }
+  throw lastErr;
 }
 
 export function parseBody(req) {
@@ -63,13 +95,13 @@ export async function ensureCronSchedule(req, redis, { force = false } = {}) {
   }
   const destination = `${baseUrl}/api/push/cron`;
 
-  await getQStash().schedules.create({
+  await withQStash(redis, (qstash) => qstash.schedules.create({
     destination,
     cron: CRON_EXPRESSION,
     scheduleId: CRON_SCHEDULE_ID, // same id → updates instead of duplicating
     method: 'POST',
     retries: 0, // the next tick acts as the retry
-  });
+  }));
   // Re-check weekly in case the schedule was removed from the console
   await redis.set(keys.cronFlag, destination, { ex: 60 * 60 * 24 * 7 });
   console.log(`[push] QStash cron schedule ready → ${destination} (${CRON_EXPRESSION})`);
