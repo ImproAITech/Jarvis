@@ -265,6 +265,7 @@ function triggersFor({ evt, startMs, settings, keyBase, timeZone }) {
     const tag = `${keyBase}_rem_${remMin}m`;
     out.push({
       at: startMs - remMin * 60000,
+      kind: 'advance',
       key: tag,
       payload: buildPayload({
         title: evt.title, location: evt.location, startMs, minutes: remMin,
@@ -276,6 +277,7 @@ function triggersFor({ evt, startMs, settings, keyBase, timeZone }) {
     const tag = `${keyBase}_now`;
     out.push({
       at: startMs,
+      kind: 'now',
       key: tag,
       payload: buildPayload({
         title: evt.title, location: evt.location, startMs, minutes: 0,
@@ -296,12 +298,35 @@ export function computeDueReminders(data, nowMs, { earlyMs, lateMs }) {
   const inWindow = (t) => t > nowMs - lateMs && t <= nowMs + earlyMs;
   const due = [];
 
+  // Decides whether a trigger should be sent now, fixing up late ones.
+  const accept = (t, evt, startMs) => {
+    if (!inWindow(t.at)) return;
+    // Event created after this reminder's time (e.g. "remind me 20 min before"
+    // with only 12 min left): the user already knows, don't send it late.
+    const createdMs = new Date(evt.created_at).getTime();
+    if (Number.isFinite(createdMs) && createdMs > t.at + 60000) return;
+
+    if (t.kind === 'advance' && t.at < nowMs - 60000) {
+      // Sent late (missed tick): say how much time is really left
+      const remaining = Math.round((startMs - nowMs) / 60000);
+      if (remaining <= 0) return; // the "starting now" reminder covers it
+      t = {
+        ...t,
+        payload: buildPayload({
+          title: evt.title, location: evt.location, startMs, minutes: remaining,
+          kind: 'advance', tag: t.key, eventId: evt.id, timeZone,
+        }),
+      };
+    }
+    due.push(t);
+  };
+
   // One-off events
   for (const evt of data.events || []) {
     const startMs = new Date(evt.start_time).getTime();
     if (!Number.isFinite(startMs)) continue;
     for (const t of triggersFor({ evt, startMs, settings, keyBase: evt.id, timeZone })) {
-      if (inWindow(t.at)) due.push(t);
+      accept(t, evt, startMs);
     }
   }
 
@@ -330,7 +355,7 @@ export function computeDueReminders(data, nowMs, { earlyMs, lateMs }) {
       const startMs = zonedToUtc(y, m0, day, evt.start_hour || 0, evt.start_minute || 0, timeZone);
       const keyBase = `rec_${evt.id}_${dateKey}`;
       for (const t of triggersFor({ evt, startMs, settings, keyBase, timeZone })) {
-        if (inWindow(t.at)) due.push(t);
+        accept(t, evt, startMs);
       }
     }
   }

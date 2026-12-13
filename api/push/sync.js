@@ -17,6 +17,7 @@ function pickEvent(e) {
     start_time: e.start_time,
     location: String(e.location || '').slice(0, 200),
     reminder_minutes: e.reminder_minutes ?? null,
+    created_at: e.created_at || null,
   };
 }
 
@@ -31,6 +32,7 @@ function pickRecurring(e) {
     start_hour: parseInt(e.start_hour, 10) || 0,
     start_minute: parseInt(e.start_minute, 10) || 0,
     reminder_minutes: e.reminder_minutes ?? null,
+    created_at: e.created_at || null,
   };
 }
 

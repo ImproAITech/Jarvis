@@ -13,9 +13,10 @@ import {
 } from '../_lib/push.js';
 
 // The cron runs every 5 min, so accept reminders up to 2.5 min early.
-// Accept late ones for 20 min in case a tick was missed.
+// Accept late ones for 10 min in case a tick was missed (the text then
+// reflects the real time left).
 const EARLY_MS = 150 * 1000;
-const LATE_MS = 20 * 60 * 1000;
+const LATE_MS = 10 * 60 * 1000;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST' && req.method !== 'GET') {
