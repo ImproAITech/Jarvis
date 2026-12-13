@@ -1,0 +1,494 @@
+/* ==========================================================================
+   Jarvis — messenger-style dark theme
+   Deep teal-charcoal surfaces, green accent, chat bubbles with tails,
+   grouped settings lists. Loaded after style.css and overrides it.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-primary: #0B141A;      /* chat / page background */
+  --bg-secondary: #111B21;    /* sheets, lists */
+  --bg-tertiary: #202C33;     /* header, bars, incoming bubble */
+  --bg-card: #111B21;
+  --bg-card-hover: #182229;
+  --bg-glass: #202C33;
+  --bg-input: #2A3942;
+  --border-glass: rgba(134, 150, 160, 0.15);
+  --border-glow: rgba(0, 168, 132, 0.5);
+
+  /* Accents */
+  --accent-cyan: #00A884;           /* primary green */
+  --accent-cyan-glow: transparent;
+  --accent-purple: #53BDEB;         /* link / info blue */
+  --accent-purple-glow: transparent;
+  --accent-emerald: #25D366;
+  --accent-emerald-glow: rgba(37, 211, 102, 0.14);
+  --accent-rose: #F15C6D;
+  --accent-rose-glow: rgba(241, 92, 109, 0.14);
+  --accent-amber: #FFBC38;
+
+  --bubble-out: #005C4B;
+  --bubble-in: #202C33;
+
+  /* Text */
+  --text-primary: #E9EDEF;
+  --text-secondary: #8696A0;
+  --text-muted: #667781;
+
+  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
+html, body { background: var(--bg-primary); color: var(--text-primary); }
+#app { background: var(--bg-primary); box-shadow: none; }
+.ambient-glow { display: none; }
+
+/* No neon glows anywhere */
+.brand-logo-img,
+.chat-input-wrapper:focus-within,
+.icon-btn.active-voice,
+.date-pill.active,
+.balance-hero-card,
+.finance-period-selector,
+.finance-period-pill.active,
+.message-row.user .bubble,
+.message-row.jarvis .bubble,
+.voice-listening-bar,
+.cat-tab-btn.active,
+.recurrence-type-btn.active,
+.weekday-pill.active,
+.recurring-card-dot {
+  box-shadow: none;
+}
+.tab-btn.active svg,
+.icon-btn-inner:active,
+.icon-btn-inner.listening { filter: none; }
+
+/* ── Header (flat bar) ─────────────────────────────────────────────────── */
+.app-header {
+  background: var(--bg-tertiary);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: none;
+  padding-bottom: 10px;
+}
+
+.brand-logo-wrap { width: 38px; height: 38px; }
+.brand-logo-img { border-radius: 50%; }
+.brand-pulse-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--accent-emerald);
+  border: 2px solid var(--bg-tertiary);
+  box-shadow: none;
+  animation: none;
+}
+
+.brand-title { font-size: 17px; font-weight: 600; letter-spacing: 0; color: var(--text-primary); }
+.badge-ai {
+  background: rgba(0, 168, 132, 0.18);
+  color: var(--accent-cyan);
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 7px;
+}
+.brand-status { font-size: 12px; color: var(--text-secondary); }
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  width: 38px;
+  height: 38px;
+}
+.icon-btn:active { background: rgba(134, 150, 160, 0.15); }
+.icon-btn.active-voice { color: var(--accent-cyan); }
+
+/* ── Chat ──────────────────────────────────────────────────────────────── */
+.chat-panel.active {
+  /* Subtle dotted wallpaper */
+  background-color: var(--bg-primary);
+  background-image: radial-gradient(rgba(134, 150, 160, 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.chat-messages-container { padding: 10px 12px; gap: 4px; }
+
+.message-row { max-width: 82%; gap: 0; }
+.message-row + .message-row.user,
+.message-row + .message-row.jarvis { margin-top: 6px; }
+.avatar-small { display: none; }
+
+.bubble {
+  position: relative;
+  padding: 6px 9px 4px;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.35;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+
+.message-row.user .bubble {
+  background: var(--bubble-out);
+  color: var(--text-primary);
+  border-radius: 8px 0 8px 8px;
+}
+.message-row.jarvis .bubble {
+  background: var(--bubble-in);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: 0 8px 8px 8px;
+}
+
+/* Bubble tails */
+.message-row.user .bubble::after,
+.message-row.jarvis .bubble::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 13px;
+}
+.message-row.user .bubble::after {
+  right: -8px;
+  background: var(--bubble-out);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.message-row.jarvis .bubble::after {
+  left: -8px;
+  background: var(--bubble-in);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.bubble-text { font-size: 15px; line-height: 1.35; }
+.md-list li { font-size: 14px; }
+
+.msg-time {
+  font-size: 11px;
+  color: rgba(233, 237, 239, 0.6);
+  margin-top: 2px;
+  text-align: right;
+}
+
+.md-table { border-color: var(--border-glass); border-radius: 8px; }
+.md-table th { background: rgba(0, 168, 132, 0.12); color: var(--accent-cyan); }
+
+.tool-badge {
+  background: rgba(11, 20, 26, 0.35);
+  border-radius: 6px;
+  border-left-width: 4px;
+}
+.tool-badge.calendar { border-left-color: var(--accent-purple); }
+
+.typing-bubble { background: var(--bubble-in); border: none; border-radius: 0 8px 8px 8px; }
+.typing-dot { background: var(--text-secondary); }
+
+.quick-prompts-bar {
+  background: transparent;
+  border: none;
+  padding: 6px 12px;
+}
+.chip {
+  background: var(--bg-tertiary);
+  border: none;
+  color: var(--text-primary);
+  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: 999px;
+}
+.chip:active { background: var(--accent-cyan); color: #0B141A; }
+
+.chat-input-bar {
+  background: var(--bg-tertiary);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-top: none;
+  padding: 7px 8px;
+  padding-bottom: calc(var(--safe-bottom) + 64px);
+  gap: 6px;
+}
+.chat-input-wrapper {
+  background: var(--bg-input);
+  border: none;
+  border-radius: 22px;
+  padding: 2px 12px;
+}
+.chat-input-wrapper:focus-within { border: none; }
+.chat-input { font-size: 15px; color: var(--text-primary); }
+.chat-input::placeholder { color: var(--text-secondary); }
+.icon-btn-inner svg { stroke: var(--text-secondary); }
+
+.btn-send {
+  width: 44px;
+  height: 44px;
+  background: var(--accent-cyan);
+}
+.btn-send svg { stroke: #0B141A !important; }
+
+.voice-listening-bar {
+  background: var(--bg-tertiary);
+  border: none;
+  border-radius: 999px;
+}
+.wave-bar { background: var(--accent-cyan); }
+
+@keyframes speaking-halo {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 168, 132, 0.5); }
+  100% { transform: scale(1.04); box-shadow: 0 0 0 5px rgba(0, 168, 132, 0); }
+}
+
+/* ── Page titles ───────────────────────────────────────────────────────── */
+.tab-panel { padding: 12px; padding-bottom: calc(var(--safe-bottom) + 100px); }
+.section-title { font-size: 28px; font-weight: 700; letter-spacing: -0.3px; }
+.section-subtitle { font-size: 13px; color: var(--text-secondary); }
+
+/* Grouped-list section headers */
+.settings-group-title,
+.breakdown-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--accent-cyan);
+}
+
+/* ── Agenda ────────────────────────────────────────────────────────────── */
+.date-pill {
+  background: var(--bg-secondary);
+  border: none;
+  border-radius: 12px;
+}
+.date-pill.active { background: var(--accent-cyan); }
+.date-pill.active .date-pill-day,
+.date-pill.active .date-pill-num { color: #0B141A; }
+.date-pill-num { color: var(--text-primary); }
+
+/* Agenda rows look like a chat list */
+.events-timeline {
+  gap: 0;
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.event-card {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border-glass);
+  padding: 11px 14px 11px 16px;
+}
+.events-timeline .event-card:last-child { border-bottom: none; }
+.event-card::before { width: 3px; background: var(--accent-cyan); }
+
+.event-card-title { font-size: 16px; font-weight: 500; color: var(--text-primary); }
+.event-card-time { color: var(--accent-cyan); font-weight: 500; font-size: 13px; }
+.event-card-time svg { stroke: var(--accent-cyan); }
+.event-reminder-badge {
+  background: rgba(83, 189, 235, 0.14);
+  border: none;
+  color: var(--accent-purple);
+  font-weight: 500;
+}
+.event-reminder-badge svg { stroke: var(--accent-purple) !important; }
+.event-card-desc { font-size: 14px; }
+
+/* ── Finance ───────────────────────────────────────────────────────────── */
+.balance-hero-card {
+  background: var(--bg-secondary);
+  border: none;
+  border-radius: 14px;
+  padding: 18px;
+}
+.balance-hero-card::after { display: none; }
+
+.finance-period-selector {
+  background: var(--bg-primary);
+  border: none;
+  border-radius: 999px;
+}
+.finance-period-pill { border-radius: 999px; font-size: 12px; }
+.finance-period-pill.active {
+  background: var(--accent-cyan);
+  color: #0B141A;
+  border-color: transparent;
+}
+
+.badge-balance-type,
+.badge-balance-type.month {
+  background: rgba(0, 168, 132, 0.16);
+  color: var(--accent-cyan);
+  border: none;
+}
+
+.balance-amount { font-size: 34px; font-weight: 700; color: var(--text-primary); }
+.balance-currency { color: var(--text-secondary); }
+
+.balance-comparison-banner {
+  background: var(--bg-primary);
+  border: none;
+  border-radius: 10px;
+}
+.balance-comparison-banner:hover { border: none; transform: none; }
+.comparison-arrow { color: var(--accent-cyan); }
+
+.summary-pill { background: var(--bg-primary); border: none; border-radius: 10px; }
+
+.breakdown-card {
+  background: var(--bg-secondary);
+  backdrop-filter: none;
+  border: none;
+  border-radius: 12px;
+}
+.cat-bar-track { background: var(--bg-input); }
+.cat-bar-fill { background: var(--accent-cyan); }
+
+.transactions-list {
+  gap: 0;
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.tx-item {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-glass);
+  border-radius: 0;
+  padding: 11px 14px;
+}
+.transactions-list .tx-item:last-child { border-bottom: none; }
+.tx-icon-wrap { border-radius: 50%; background: var(--bg-tertiary); width: 40px; height: 40px; }
+.tx-desc { font-size: 15px; font-weight: 500; }
+.tx-cat-date { font-size: 12px; color: var(--text-secondary); }
+
+.budget-edit-btn:hover { background: rgba(0, 168, 132, 0.12); }
+.budget-edit-row { background: var(--bg-primary); border: none; }
+
+.category-tabs-bar { background: var(--bg-primary); border: none; }
+.cat-tab-btn.active { background: var(--accent-cyan); color: #0B141A; border: none; }
+
+.btn-add-cat {
+  background: transparent;
+  border: 1px dashed var(--border-glow);
+  color: var(--accent-cyan);
+}
+.btn-add-cat:hover { background: rgba(0, 168, 132, 0.08); }
+.new-cat-panel { border: none; background: var(--bg-primary); }
+
+/* ── Settings (grouped lists) ──────────────────────────────────────────── */
+.settings-card {
+  background: var(--bg-secondary);
+  backdrop-filter: none;
+  border: none;
+  border-radius: 12px;
+}
+
+.field-label { font-size: 15px; font-weight: 500; }
+.field-helper { font-size: 12px; }
+
+.custom-input,
+.custom-select {
+  background: var(--bg-input);
+  border: none;
+  border-radius: 8px;
+  color: var(--text-primary);
+}
+.custom-input:focus { box-shadow: 0 0 0 1.5px var(--accent-cyan); }
+.custom-select option { background: var(--bg-secondary); }
+
+.install-card { background: var(--bg-secondary); border: none; }
+.install-step-num { background: var(--accent-cyan); color: #0B141A; }
+
+/* ── Tab bar ───────────────────────────────────────────────────────────── */
+.tab-bar {
+  background: var(--bg-tertiary);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-top: none;
+}
+.tab-btn { color: var(--text-secondary); }
+.tab-btn span { font-size: 11px; font-weight: 500; letter-spacing: 0; }
+.tab-btn.active { color: var(--accent-cyan); }
+.tab-btn.active svg { transform: none; stroke: var(--accent-cyan); }
+
+/* Active tab icon sits in a soft pill */
+.tab-btn.active svg {
+  background: rgba(0, 168, 132, 0.18);
+  border-radius: 999px;
+  padding: 3px 14px;
+  margin: -3px 0;
+  box-sizing: content-box;
+}
+
+/* ── Sheets, buttons, toast ────────────────────────────────────────────── */
+.modal-backdrop { background: rgba(0, 0, 0, 0.6); }
+.modal-sheet { background: var(--bg-secondary); border: none; }
+.sheet-handle { background: var(--text-muted); }
+
+.btn-primary {
+  background: var(--accent-cyan);
+  color: #0B141A;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border-glow);
+  color: var(--accent-cyan);
+  border-radius: 999px;
+}
+
+.toast-notice {
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: none;
+  border-radius: 8px;
+}
+
+/* ── Recurring events ──────────────────────────────────────────────────── */
+.recurring-add-btn {
+  background: var(--accent-cyan) !important;
+  color: #0B141A !important;
+}
+.recurring-card {
+  background: var(--bg-secondary);
+  border: none;
+  border-radius: 12px;
+}
+.recurring-card::before { display: none; }
+.recurring-edit-btn {
+  background: rgba(0, 168, 132, 0.12);
+  color: var(--accent-cyan);
+  border: none;
+  border-radius: 999px;
+}
+.recurring-edit-btn:hover { background: rgba(0, 168, 132, 0.2); }
+.recurring-delete-btn {
+  background: rgba(241, 92, 109, 0.1);
+  color: var(--accent-rose);
+  border: none;
+  border-radius: 999px;
+}
+.recurring-delete-btn svg { stroke: var(--accent-rose) !important; }
+.recurring-timeline-badge {
+  background: rgba(83, 189, 235, 0.12);
+  border: none;
+  color: var(--accent-purple);
+}
+
+.recurrence-type-btn.active { background: var(--accent-cyan); color: #0B141A; }
+.weekday-pill { border-radius: 999px; }
+.weekday-pill.active { background: var(--accent-cyan); color: #0B141A; }
+.btn-text-sm { color: var(--accent-cyan); }
+.recurring-weekday-summary {
+  color: var(--accent-cyan);
+  background: rgba(0, 168, 132, 0.08);
+  border-left-color: var(--accent-cyan);
+}
