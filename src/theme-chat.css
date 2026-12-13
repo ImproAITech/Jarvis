@@ -14,10 +14,13 @@
   --bg-glass: #202C33;
   --bg-input: #2A3942;
   --border-glass: rgba(134, 150, 160, 0.15);
-  --border-glow: rgba(0, 168, 132, 0.5);
+  --border-glow: rgba(255, 255, 255, 0.28);
 
   /* Accents */
-  --accent-cyan: #00A884;           /* primary green */
+  --accent-cyan: #FFFFFF;           /* accent text / icons */
+  --accent-fill: #000000;           /* buttons, active pills, your bubbles */
+  --on-accent: #FFFFFF;
+  --accent-fill-border: rgba(255, 255, 255, 0.16);
   --accent-cyan-glow: transparent;
   --accent-purple: #53BDEB;         /* link / info blue */
   --accent-purple-glow: transparent;
@@ -27,7 +30,7 @@
   --accent-rose-glow: rgba(241, 92, 109, 0.14);
   --accent-amber: #FFBC38;
 
-  --bubble-out: #005C4B;
+  --bubble-out: #000000;
   --bubble-in: #202C33;
 
   /* Text */
@@ -82,7 +85,7 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 .brand-pulse-dot {
   width: 10px;
   height: 10px;
-  background: var(--accent-emerald);
+  background: #FFFFFF;
   border: 2px solid var(--bg-tertiary);
   box-shadow: none;
   animation: none;
@@ -90,7 +93,7 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 
 .brand-title { font-size: 17px; font-weight: 600; letter-spacing: 0; color: var(--text-primary); }
 .badge-ai {
-  background: rgba(0, 168, 132, 0.18);
+  background: rgba(255, 255, 255, 0.099);
   color: var(--accent-cyan);
   border-radius: 999px;
   font-size: 9px;
@@ -177,7 +180,7 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 }
 
 .md-table { border-color: var(--border-glass); border-radius: 8px; }
-.md-table th { background: rgba(0, 168, 132, 0.12); color: var(--accent-cyan); }
+.md-table th { background: rgba(255, 255, 255, 0.066); color: var(--accent-cyan); }
 
 .tool-badge {
   background: rgba(11, 20, 26, 0.35);
@@ -202,7 +205,7 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
   padding: 7px 12px;
   border-radius: 999px;
 }
-.chip:active { background: var(--accent-cyan); color: #0B141A; }
+.chip:active { background: var(--accent-fill); color: var(--on-accent); }
 
 .chat-input-bar {
   background: var(--bg-tertiary);
@@ -227,20 +230,20 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 .btn-send {
   width: 44px;
   height: 44px;
-  background: var(--accent-cyan);
+  background: var(--accent-fill);
 }
-.btn-send svg { stroke: #0B141A !important; }
+.btn-send svg { stroke: var(--on-accent) !important; }
 
 .voice-listening-bar {
   background: var(--bg-tertiary);
   border: none;
   border-radius: 999px;
 }
-.wave-bar { background: var(--accent-cyan); }
+.wave-bar { background: #FFFFFF; }
 
 @keyframes speaking-halo {
-  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 168, 132, 0.5); }
-  100% { transform: scale(1.04); box-shadow: 0 0 0 5px rgba(0, 168, 132, 0); }
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.275); }
+  100% { transform: scale(1.04); box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.0); }
 }
 
 /* ── Page titles ───────────────────────────────────────────────────────── */
@@ -264,9 +267,9 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
   border: none;
   border-radius: 12px;
 }
-.date-pill.active { background: var(--accent-cyan); }
+.date-pill.active { background: var(--accent-fill); }
 .date-pill.active .date-pill-day,
-.date-pill.active .date-pill-num { color: #0B141A; }
+.date-pill.active .date-pill-num { color: var(--on-accent); }
 .date-pill-num { color: var(--text-primary); }
 
 /* Agenda rows look like a chat list */
@@ -286,7 +289,7 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
   padding: 11px 14px 11px 16px;
 }
 .events-timeline .event-card:last-child { border-bottom: none; }
-.event-card::before { width: 3px; background: var(--accent-cyan); }
+.event-card::before { width: 3px; background: #FFFFFF; }
 
 .event-card-title { font-size: 16px; font-weight: 500; color: var(--text-primary); }
 .event-card-time { color: var(--accent-cyan); font-weight: 500; font-size: 13px; }
@@ -316,14 +319,14 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 }
 .finance-period-pill { border-radius: 999px; font-size: 12px; }
 .finance-period-pill.active {
-  background: var(--accent-cyan);
-  color: #0B141A;
+  background: var(--accent-fill);
+  color: var(--on-accent);
   border-color: transparent;
 }
 
 .badge-balance-type,
 .badge-balance-type.month {
-  background: rgba(0, 168, 132, 0.16);
+  background: rgba(255, 255, 255, 0.088);
   color: var(--accent-cyan);
   border: none;
 }
@@ -348,7 +351,7 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
   border-radius: 12px;
 }
 .cat-bar-track { background: var(--bg-input); }
-.cat-bar-fill { background: var(--accent-cyan); }
+.cat-bar-fill { background: #FFFFFF; }
 
 .transactions-list {
   gap: 0;
@@ -368,18 +371,18 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 .tx-desc { font-size: 15px; font-weight: 500; }
 .tx-cat-date { font-size: 12px; color: var(--text-secondary); }
 
-.budget-edit-btn:hover { background: rgba(0, 168, 132, 0.12); }
+.budget-edit-btn:hover { background: rgba(255, 255, 255, 0.066); }
 .budget-edit-row { background: var(--bg-primary); border: none; }
 
 .category-tabs-bar { background: var(--bg-primary); border: none; }
-.cat-tab-btn.active { background: var(--accent-cyan); color: #0B141A; border: none; }
+.cat-tab-btn.active { background: var(--accent-fill); color: var(--on-accent); border: none; }
 
 .btn-add-cat {
   background: transparent;
   border: 1px dashed var(--border-glow);
   color: var(--accent-cyan);
 }
-.btn-add-cat:hover { background: rgba(0, 168, 132, 0.08); }
+.btn-add-cat:hover { background: rgba(255, 255, 255, 0.044); }
 .new-cat-panel { border: none; background: var(--bg-primary); }
 
 /* ── Settings (grouped lists) ──────────────────────────────────────────── */
@@ -404,7 +407,7 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 .custom-select option { background: var(--bg-secondary); }
 
 .install-card { background: var(--bg-secondary); border: none; }
-.install-step-num { background: var(--accent-cyan); color: #0B141A; }
+.install-step-num { background: var(--accent-fill); color: var(--on-accent); }
 
 /* ── Tab bar ───────────────────────────────────────────────────────────── */
 .tab-bar {
@@ -420,7 +423,7 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 
 /* Active tab icon sits in a soft pill */
 .tab-btn.active svg {
-  background: rgba(0, 168, 132, 0.18);
+  background: rgba(255, 255, 255, 0.099);
   border-radius: 999px;
   padding: 3px 14px;
   margin: -3px 0;
@@ -433,8 +436,8 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 .sheet-handle { background: var(--text-muted); }
 
 .btn-primary {
-  background: var(--accent-cyan);
-  color: #0B141A;
+  background: var(--accent-fill);
+  color: var(--on-accent);
   border-radius: 999px;
   font-weight: 600;
 }
@@ -454,8 +457,8 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 
 /* ── Recurring events ──────────────────────────────────────────────────── */
 .recurring-add-btn {
-  background: var(--accent-cyan) !important;
-  color: #0B141A !important;
+  background: var(--accent-fill) !important;
+  color: var(--on-accent) !important;
 }
 .recurring-card {
   background: var(--bg-secondary);
@@ -464,12 +467,12 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 }
 .recurring-card::before { display: none; }
 .recurring-edit-btn {
-  background: rgba(0, 168, 132, 0.12);
+  background: rgba(255, 255, 255, 0.066);
   color: var(--accent-cyan);
   border: none;
   border-radius: 999px;
 }
-.recurring-edit-btn:hover { background: rgba(0, 168, 132, 0.2); }
+.recurring-edit-btn:hover { background: rgba(255, 255, 255, 0.11); }
 .recurring-delete-btn {
   background: rgba(241, 92, 109, 0.1);
   color: var(--accent-rose);
@@ -483,12 +486,30 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
   color: var(--accent-purple);
 }
 
-.recurrence-type-btn.active { background: var(--accent-cyan); color: #0B141A; }
+.recurrence-type-btn.active { background: var(--accent-fill); color: var(--on-accent); }
 .weekday-pill { border-radius: 999px; }
-.weekday-pill.active { background: var(--accent-cyan); color: #0B141A; }
+.weekday-pill.active { background: var(--accent-fill); color: var(--on-accent); }
 .btn-text-sm { color: var(--accent-cyan); }
 .recurring-weekday-summary {
   color: var(--accent-cyan);
-  background: rgba(0, 168, 132, 0.08);
+  background: rgba(255, 255, 255, 0.044);
   border-left-color: var(--accent-cyan);
 }
+
+/* Black fills need an edge to stand out on the dark background */
+.btn-primary,
+.btn-send,
+.chip:active,
+.date-pill.active,
+.finance-period-pill.active,
+.cat-tab-btn.active,
+.recurrence-type-btn.active,
+.weekday-pill.active,
+.install-step-num,
+.message-row.user .bubble {
+  border: 1px solid var(--accent-fill-border) !important;
+}
+.recurring-add-btn { border: 1px solid var(--accent-fill-border) !important; }
+
+/* Active tab: white icon on a black pill */
+.tab-btn.active svg { background: #000000; }

@@ -172,7 +172,7 @@ class JarvisApp {
               <h2 class="section-title">Agenda</h2>
               <p class="section-subtitle">Eventos y recordatorios sincronizados</p>
             </div>
-            <button class="icon-btn" id="btnOpenAddEvent" title="Nuevo evento" style="background: var(--accent-cyan); color: #0B141A; border: none;">
+            <button class="icon-btn" id="btnOpenAddEvent" title="Nuevo evento" style="background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent-fill-border);">
               ${ICONS.plus}
             </button>
           </div>
@@ -206,7 +206,7 @@ class JarvisApp {
               <h2 class="section-title">Finanzas</h2>
               <p class="section-subtitle">Control de gastos e ingresos en MXN</p>
             </div>
-            <button class="icon-btn" id="btnOpenAddTx" title="Registrar movimiento" style="background: var(--accent-cyan); color: #0B141A; border: none;">
+            <button class="icon-btn" id="btnOpenAddTx" title="Registrar movimiento" style="background: var(--accent-fill); color: var(--on-accent); border: 1px solid var(--accent-fill-border);">
               ${ICONS.plus}
             </button>
           </div>
@@ -317,7 +317,7 @@ class JarvisApp {
               <div>
                 <label class="field-label">
                   <span>Recordatorios de Calendario</span>
-                  <span id="notifStatusBadge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 168, 132, 0.18); color: var(--accent-cyan); font-weight: 600;">
+                  <span id="notifStatusBadge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: var(--text-primary); font-weight: 600;">
                     ${notificationManager.getPermission() === 'granted' ? 'Activadas ✓' : 'Pendiente'}
                   </span>
                 </label>
@@ -435,7 +435,7 @@ class JarvisApp {
                 <div class="install-step-num">6</div>
                 <div>Toca <strong>Listo</strong>. Mantén presionado el atajo → <strong>"Agregar a pantalla de inicio"</strong>.</div>
               </div>
-              <div style="margin-top: 10px; padding: 8px 10px; background: rgba(0, 168, 132, 0.08); border-radius: 8px; font-size: 11px; color: var(--text-secondary); line-height: 1.5;">
+              <div style="margin-top: 10px; padding: 8px 10px; background: rgba(255, 255, 255, 0.05); border-radius: 8px; font-size: 11px; color: var(--text-secondary); line-height: 1.5;">
                 ⚠️ La primera vez que ejecutes el atajo, iOS pedirá permiso para <strong>leer el portapapeles</strong>. Toca <strong>"Permitir"</strong> para que Jarvis reciba tu mensaje automáticamente.
               </div>
             </div>
