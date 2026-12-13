@@ -95,7 +95,7 @@ class NotificationManager {
    * Subscribes this device to Web Push and registers the subscription with
    * the Jarvis backend so the server can send pushes when the app is closed.
    */
-  async subscribeToWebPush() {
+  async subscribeToWebPush({ forceNew = false } = {}) {
     try {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         console.warn('Web Push no soportado en este navegador/dispositivo.');
@@ -103,9 +103,20 @@ class NotificationManager {
       }
 
       const reg = await navigator.serviceWorker.ready;
+      const userId = getUserId();
 
-      // Check for existing subscription first
+      // Let the service worker know who we are, so it can re-subscribe on its
+      // own if the browser rotates the subscription (pushsubscriptionchange).
+      reg.active?.postMessage({ type: 'SET_PUSH_USER', userId, vapidKey: VAPID_PUBLIC_KEY });
+
       let sub = await reg.pushManager.getSubscription();
+
+      // Discard subscriptions that are dead, expiring or tied to another VAPID key
+      if (sub && (forceNew || this.isSubscriptionUnusable(sub))) {
+        try { await sub.unsubscribe(); } catch { /* ignore */ }
+        sub = null;
+      }
+
       if (!sub) {
         sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
@@ -115,17 +126,21 @@ class NotificationManager {
 
       this.pushSubscription = sub;
 
-      // Send subscription to server
-      await fetch('/api/push/subscribe', {
+      const res = await fetch('/api/push/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: getUserId(),
-          subscription: sub.toJSON(),
-        }),
+        body: JSON.stringify({ userId, subscription: sub.toJSON() }),
       });
+      const json = await res.json().catch(() => ({}));
+
+      // The server saw this endpoint rejected by the push service → make a new one
+      if (json.stale && !forceNew) {
+        console.warn('[Jarvis] Suscripción push caducada, creando una nueva...');
+        return this.subscribeToWebPush({ forceNew: true });
+      }
 
       console.log('[Jarvis] Web Push subscription registrada en el servidor ✅');
+      this.syncToServer();
       return sub;
     } catch (err) {
       console.error('[Jarvis] Error suscribiendo a Web Push:', err);
@@ -133,40 +148,99 @@ class NotificationManager {
     }
   }
 
-  /**
-   * Schedules a server-side reminder for an event.
-   * Called after a new event is created that has reminder_minutes.
-   */
-  async scheduleServerReminder(event, reminderMinutes) {
-    if (!this.pushSubscription && !await this.getExistingPushSubscription()) {
-      console.warn('[Jarvis] No hay suscripción push activa, omitiendo recordatorio de servidor.');
-      return;
-    }
-
+  isSubscriptionUnusable(sub) {
+    // Expires within the next day
+    if (sub.expirationTime && sub.expirationTime < Date.now() + 24 * 60 * 60 * 1000) return true;
+    // Created with a different VAPID key (e.g. keys were rotated)
     try {
-      const res = await fetch('/api/push/schedule', {
+      const key = sub.options?.applicationServerKey;
+      if (key) {
+        const current = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+        const existing = new Uint8Array(key);
+        if (existing.length !== current.length || existing.some((b, i) => b !== current[i])) return true;
+      }
+    } catch { /* ignore */ }
+    return false;
+  }
+
+  /**
+   * Uploads events, recurring events and reminder settings so the server cron
+   * can send reminders while the app is closed. Debounced.
+   */
+  syncToServer() {
+    clearTimeout(this._syncTimer);
+    this._syncTimer = setTimeout(() => this._doSync(), 1500);
+  }
+
+  async _doSync() {
+    if (!this.isSupported() || Notification.permission !== 'granted') return;
+    try {
+      const settings = store.getSettings();
+      const res = await fetch('/api/push/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId: getUserId(),
-          event: {
-            id: event.id,
-            title: event.title,
-            start: event.start_time,
-            location: event.location || '',
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          settings: {
+            defaultReminderMinutes: settings.defaultReminderMinutes,
+            notifyOnStart: settings.notifyOnStart,
+            notificationsEnabled: settings.notificationsEnabled,
           },
-          reminderMinutes,
+          events: store.getEvents(),
+          recurring: store.getRecurringEvents(),
         }),
       });
-
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (json.success) {
-        console.log(`[Jarvis] Recordatorio del servidor programado para ${json.scheduledFor} ✅`);
-      } else if (json.skipped) {
-        console.log('[Jarvis] Recordatorio omitido (ya pasó la hora de notificación).');
+        console.log(`[Jarvis] Eventos sincronizados con el servidor (${json.events} eventos, ${json.recurring} programados) ✅`);
+        if (json.cron && !json.cron.ok) console.warn('[Jarvis] Cron de recordatorios no configurado:', json.cron.reason);
       }
     } catch (err) {
-      console.error('[Jarvis] Error programando recordatorio en servidor:', err);
+      console.warn('[Jarvis] Error sincronizando eventos con el servidor:', err);
+    }
+  }
+
+  /**
+   * Schedules precise server-side reminders for an event (advance reminder
+   * and "starting now"). Even if this fails, the server cron sends them from
+   * the synced events.
+   */
+  async scheduleServerReminder(event, reminderMinutes) {
+    if (!this.isSupported() || Notification.permission !== 'granted') return;
+
+    const settings = store.getSettings();
+    const notifyOnStart = settings.notifyOnStart !== false;
+    const leads = [];
+    if (reminderMinutes > 0) leads.push(reminderMinutes);
+    if ((notifyOnStart || reminderMinutes === 0) && reminderMinutes !== -1) leads.push(0);
+
+    for (const lead of leads) {
+      try {
+        const res = await fetch('/api/push/schedule', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: getUserId(),
+            event: {
+              id: event.id,
+              title: event.title,
+              start: event.start_time,
+              location: event.location || '',
+            },
+            reminderMinutes: lead,
+          }),
+        });
+
+        const json = await res.json();
+        if (json.success) {
+          console.log(`[Jarvis] Recordatorio del servidor programado para ${json.scheduledFor} ✅`);
+        } else if (json.skipped) {
+          console.log(`[Jarvis] Recordatorio preciso omitido: ${json.reason}`);
+        }
+      } catch (err) {
+        console.error('[Jarvis] Error programando recordatorio en servidor:', err);
+      }
     }
   }
 
@@ -395,9 +469,34 @@ class NotificationManager {
       this.checkUpcomingEvents();
     }, 30000);
 
-    // Also ensure we have an active push subscription registered
+    if (!this.isSupported()) return;
+
+    // Ensure we have a working push subscription (this also syncs events)
     if (Notification.permission === 'granted') {
       this.subscribeToWebPush();
+    }
+
+    // Keep the server copy of events/settings up to date
+    if (!this._storeUnsub) {
+      this._storeUnsub = store.subscribe((topic) => {
+        if (['calendar', 'recurring_events', 'settings', 'reset'].includes(topic)) {
+          this.syncToServer();
+        }
+      });
+    }
+
+    // Re-check the subscription when the app comes back to the foreground
+    // (iOS PWAs are often resumed rather than relaunched).
+    if (!this._visibilityBound) {
+      this._visibilityBound = true;
+      let lastCheck = Date.now();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (Notification.permission !== 'granted') return;
+        if (Date.now() - lastCheck < 10 * 60 * 1000) return;
+        lastCheck = Date.now();
+        this.subscribeToWebPush();
+      });
     }
   }
 

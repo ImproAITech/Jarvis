@@ -33,6 +33,16 @@ app.use(express.json());
 const { default: subscribeHandler } = await import('./api/push/subscribe.js');
 const { default: scheduleHandler } = await import('./api/push/schedule.js');
 const { default: notifyHandler } = await import('./api/push/notify.js');
+const { default: syncHandler } = await import('./api/push/sync.js');
+const { default: cronHandler } = await import('./api/push/cron.js');
+
+app.post('/api/push/sync', async (req, res) => {
+  await syncHandler(req, res);
+});
+
+app.all('/api/push/cron', async (req, res) => {
+  await cronHandler(req, res);
+});
 
 app.post('/api/push/subscribe', async (req, res) => {
   await subscribeHandler(req, res);

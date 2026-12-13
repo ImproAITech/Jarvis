@@ -1,33 +1,33 @@
 // api/push/subscribe.js
-// Stores a user's Web Push subscription in Upstash Redis
+// Stores a user's Web Push subscription in Upstash Redis.
+// If the client sends a subscription the push service already rejected
+// (410/404), responds { stale: true } so the client creates a fresh one.
 
-import { Redis } from '@upstash/redis';
+import { getRedis, parseBody, keys, SUB_TTL } from '../_lib/push.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const redis = new Redis({
-    url: process.env.UPSTASH_REDIS_REST_URL,
-    token: process.env.UPSTASH_REDIS_REST_TOKEN,
-  });
+  const redis = getRedis();
 
   try {
-    const data = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const { userId, subscription } = data || {};
+    const { userId, subscription } = parseBody(req);
 
     if (!userId || !subscription || !subscription.endpoint) {
       return res.status(400).json({ error: 'Missing userId or subscription' });
     }
 
-    // Store the push subscription keyed by userId
-    // TTL: 90 days (auto-cleanup if user uninstalls)
-    await redis.set(
-      `push:sub:${userId}`,
-      JSON.stringify(subscription),
-      { ex: 60 * 60 * 24 * 90 }
-    );
+    const deadEndpoint = await redis.get(keys.dead(userId));
+    if (deadEndpoint && deadEndpoint === subscription.endpoint) {
+      return res.status(200).json({ success: false, stale: true });
+    }
+
+    // TTL: 90 days, refreshed every time the app is opened
+    await redis.set(keys.sub(userId), JSON.stringify(subscription), { ex: SUB_TTL });
+    await redis.sadd(keys.users, userId);
+    if (deadEndpoint) await redis.del(keys.dead(userId));
 
     return res.status(200).json({ success: true });
   } catch (err) {

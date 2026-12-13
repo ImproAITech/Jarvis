@@ -1,0 +1,307 @@
+// api/_lib/push.js
+// Shared helpers for the push notification endpoints.
+// Files inside folders prefixed with "_" are NOT exposed as Vercel functions.
+
+import webpush from 'web-push';
+import { Redis } from '@upstash/redis';
+import { Client as QStashClient } from '@upstash/qstash';
+
+export const SUB_TTL = 60 * 60 * 24 * 90; // 90 days
+export const SENT_TTL = 60 * 60 * 24 * 3; // dedupe keys live 3 days
+export const CRON_EXPRESSION = process.env.PUSH_CRON || '*/5 * * * *';
+export const CRON_SCHEDULE_ID = 'jarvis-push-cron';
+// Bump this to force the cron schedule to be re-created on the next sync
+export const CRON_VERSION = 'v1';
+
+export const keys = {
+  sub: (userId) => `push:sub:${userId}`,
+  data: (userId) => `push:data:${userId}`,
+  dead: (userId) => `push:dead:${userId}`,
+  sent: (userId, key) => `push:sent:${userId}:${key}`,
+  users: 'push:users',
+  cronFlag: `push:cron:${CRON_VERSION}`,
+};
+
+export function getRedis() {
+  return new Redis({
+    url: process.env.UPSTASH_REDIS_REST_URL,
+    token: process.env.UPSTASH_REDIS_REST_TOKEN,
+  });
+}
+
+export function getQStash() {
+  const token = process.env.QSTASH_TOKEN;
+  const baseUrl = process.env.QSTASH_URL || undefined;
+  return new QStashClient({ token, ...(baseUrl ? { baseUrl } : {}) });
+}
+
+export function parseBody(req) {
+  if (!req.body) return {};
+  if (typeof req.body === 'string') {
+    try { return JSON.parse(req.body); } catch { return {}; }
+  }
+  return req.body;
+}
+
+export function getBaseUrl(req) {
+  if (process.env.APP_URL && !process.env.APP_URL.includes('tu-proyecto')) {
+    return process.env.APP_URL.replace(/\/$/, '');
+  }
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const proto = req.headers['x-forwarded-proto'] || 'https';
+  return `${proto}://${host}`;
+}
+
+/** Creates (or updates) the QStash schedule that calls /api/push/cron. */
+export async function ensureCronSchedule(req, redis, { force = false } = {}) {
+  if (!process.env.QSTASH_TOKEN) return { ok: false, reason: 'QSTASH_TOKEN missing' };
+  if (!force && await redis.get(keys.cronFlag)) return { ok: true, cached: true };
+
+  const baseUrl = getBaseUrl(req);
+  if (/localhost|127\.0\.0\.1/.test(baseUrl)) {
+    return { ok: false, reason: 'Cannot schedule cron to localhost' };
+  }
+  const destination = `${baseUrl}/api/push/cron`;
+
+  await getQStash().schedules.create({
+    destination,
+    cron: CRON_EXPRESSION,
+    scheduleId: CRON_SCHEDULE_ID, // same id → updates instead of duplicating
+    method: 'POST',
+    retries: 0, // the next tick acts as the retry
+  });
+  // Re-check weekly in case the schedule was removed from the console
+  await redis.set(keys.cronFlag, destination, { ex: 60 * 60 * 24 * 7 });
+  console.log(`[push] QStash cron schedule ready → ${destination} (${CRON_EXPRESSION})`);
+  return { ok: true, destination };
+}
+
+let vapidReady = false;
+export function initVapid() {
+  if (vapidReady) return;
+  webpush.setVapidDetails(
+    `mailto:${process.env.VAPID_EMAIL || 'jarvis@example.com'}`,
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  );
+  vapidReady = true;
+}
+
+/**
+ * Sends one push to a user, deduplicated by `dedupeKey`.
+ * Returns 'sent' | 'duplicate' | 'no-subscription' | 'expired'.
+ * Throws on unexpected errors (after releasing the dedupe lock).
+ */
+export async function sendPushToUser(redis, userId, dedupeKey, payload) {
+  const subRaw = await redis.get(keys.sub(userId));
+  if (!subRaw) return 'no-subscription';
+  const subscription = typeof subRaw === 'string' ? JSON.parse(subRaw) : subRaw;
+
+  // Atomic lock: only the first caller (QStash message or cron) sends it
+  const lockKey = keys.sent(userId, dedupeKey);
+  const acquired = await redis.set(lockKey, Date.now(), { nx: true, ex: SENT_TTL });
+  if (!acquired) return 'duplicate';
+
+  try {
+    initVapid();
+    await webpush.sendNotification(subscription, JSON.stringify(payload), { TTL: 60 * 60 * 6 });
+    return 'sent';
+  } catch (err) {
+    if (err.statusCode === 410 || err.statusCode === 404) {
+      // The browser invalidated this subscription. Remember its endpoint so the
+      // client knows to create a fresh one instead of re-sending the dead one.
+      console.warn(`[push] Subscription expired for ${userId}, removing`);
+      await redis.del(keys.sub(userId));
+      await redis.set(keys.dead(userId), subscription.endpoint, { ex: SUB_TTL });
+      return 'expired';
+    }
+    // Let a later attempt retry this reminder
+    await redis.del(lockKey);
+    throw err;
+  }
+}
+
+// ── Reminder text ────────────────────────────────────────────────────────────
+
+function formatLead(minutes) {
+  if (minutes >= 1440) {
+    const d = Math.round(minutes / 1440);
+    return d === 1 ? '1 día' : `${d} días`;
+  }
+  if (minutes >= 60) {
+    const h = Math.round(minutes / 60);
+    return h === 1 ? '1 hora' : `${h} horas`;
+  }
+  return `${minutes} minutos`;
+}
+
+function formatTime(dateMs, timeZone) {
+  try {
+    return new Date(dateMs).toLocaleTimeString('es-MX', {
+      hour: '2-digit', minute: '2-digit', hour12: true,
+      ...(timeZone ? { timeZone } : {}),
+    });
+  } catch {
+    return new Date(dateMs).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: true });
+  }
+}
+
+/**
+ * Builds the notification payload. `kind` is 'advance' or 'now'.
+ * `tag` matches the in-app notification tag so the OS replaces instead of duplicating.
+ */
+export function buildPayload({ title, location, startMs, minutes, kind, tag, eventId, timeZone }) {
+  const timeStr = formatTime(startMs, timeZone);
+  const where = location ? ` en ${location}` : '';
+  const body = kind === 'now'
+    ? `🔔 "${title}" está comenzando ahora${where}.`
+    : `⏰ "${title}" comienza en ${formatLead(minutes)} (${timeStr})${where}.`;
+
+  return {
+    title: 'Jarvis 🤖 — Recordatorio',
+    body,
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    tag,
+    data: { url: '/', eventId },
+  };
+}
+
+// ── Time zone helpers (no dependencies) ──────────────────────────────────────
+
+function tzParts(ms, timeZone) {
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone, hourCycle: 'h23',
+    year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: 'numeric', minute: 'numeric', second: 'numeric',
+  });
+  const out = {};
+  for (const p of fmt.formatToParts(new Date(ms))) {
+    if (p.type !== 'literal') out[p.type] = parseInt(p.value, 10);
+  }
+  return out;
+}
+
+function tzOffsetMs(ms, timeZone) {
+  const p = tzParts(ms, timeZone);
+  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour === 24 ? 0 : p.hour, p.minute, p.second);
+  return asUtc - Math.floor(ms / 1000) * 1000;
+}
+
+/** Converts a wall-clock time in `timeZone` to a UTC timestamp. */
+export function zonedToUtc(year, month0, day, hour, minute, timeZone) {
+  const guess = Date.UTC(year, month0, day, hour, minute, 0);
+  let ts = guess - tzOffsetMs(guess, timeZone);
+  // Second pass handles DST transitions
+  ts = guess - tzOffsetMs(ts, timeZone);
+  return ts;
+}
+
+/** Returns today's calendar date in `timeZone` as { year, month0, day }. */
+export function todayInZone(nowMs, timeZone) {
+  const p = tzParts(nowMs, timeZone);
+  return { year: p.year, month0: p.month - 1, day: p.day };
+}
+
+export function isValidTimeZone(tz) {
+  if (!tz || typeof tz !== 'string') return false;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ── Reminder computation (mirrors src/notifications.js rules) ───────────────
+
+function resolveReminder(evt, settings) {
+  const defaultRem = settings.defaultReminderMinutes !== undefined && settings.defaultReminderMinutes !== null
+    ? parseInt(settings.defaultReminderMinutes, 10)
+    : 15;
+  return evt.reminder_minutes !== undefined && evt.reminder_minutes !== null
+    ? parseInt(evt.reminder_minutes, 10)
+    : defaultRem;
+}
+
+function triggersFor({ evt, startMs, settings, keyBase, timeZone }) {
+  const remMin = resolveReminder(evt, settings);
+  const notifyOnStart = settings.notifyOnStart !== false;
+  const out = [];
+
+  if (remMin > 0) {
+    const tag = `${keyBase}_rem_${remMin}m`;
+    out.push({
+      at: startMs - remMin * 60000,
+      key: tag,
+      payload: buildPayload({
+        title: evt.title, location: evt.location, startMs, minutes: remMin,
+        kind: 'advance', tag, eventId: evt.id, timeZone,
+      }),
+    });
+  }
+  if ((notifyOnStart || remMin === 0) && remMin !== -1) {
+    const tag = `${keyBase}_now`;
+    out.push({
+      at: startMs,
+      key: tag,
+      payload: buildPayload({
+        title: evt.title, location: evt.location, startMs, minutes: 0,
+        kind: 'now', tag, eventId: evt.id, timeZone,
+      }),
+    });
+  }
+  return out;
+}
+
+/**
+ * Returns every reminder (one-off + recurring) whose trigger time falls in
+ * (nowMs - lateMs, nowMs + earlyMs].
+ */
+export function computeDueReminders(data, nowMs, { earlyMs, lateMs }) {
+  const settings = data.settings || {};
+  const timeZone = isValidTimeZone(data.timeZone) ? data.timeZone : 'UTC';
+  const inWindow = (t) => t > nowMs - lateMs && t <= nowMs + earlyMs;
+  const due = [];
+
+  // One-off events
+  for (const evt of data.events || []) {
+    const startMs = new Date(evt.start_time).getTime();
+    if (!Number.isFinite(startMs)) continue;
+    for (const t of triggersFor({ evt, startMs, settings, keyBase: evt.id, timeZone })) {
+      if (inWindow(t.at)) due.push(t);
+    }
+  }
+
+  // Recurring events: look at occurrences from yesterday up to 8 days ahead
+  // (covers reminders set up to a week in advance).
+  const today = todayInZone(nowMs, timeZone);
+  for (let offset = -1; offset <= 8; offset++) {
+    const d = new Date(Date.UTC(today.year, today.month0, today.day + offset));
+    const y = d.getUTCFullYear();
+    const m0 = d.getUTCMonth();
+    const day = d.getUTCDate();
+    const weekday = d.getUTCDay();
+    const daysInMonth = new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate();
+    const dateKey = `${y}-${m0 + 1}-${day}`;
+
+    for (const evt of data.recurring || []) {
+      let matches;
+      if (evt.recurrence_type === 'weekly_days') {
+        const days = Array.isArray(evt.days_of_week) ? evt.days_of_week.map(Number) : [];
+        matches = days.includes(weekday);
+      } else {
+        matches = Math.min(evt.day_of_month || 1, daysInMonth) === day;
+      }
+      if (!matches) continue;
+
+      const startMs = zonedToUtc(y, m0, day, evt.start_hour || 0, evt.start_minute || 0, timeZone);
+      const keyBase = `rec_${evt.id}_${dateKey}`;
+      for (const t of triggersFor({ evt, startMs, settings, keyBase, timeZone })) {
+        if (inWindow(t.at)) due.push(t);
+      }
+    }
+  }
+
+  return due;
+}

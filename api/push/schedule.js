@@ -1,69 +1,49 @@
 // api/push/schedule.js
-// Schedules a push notification reminder via Upstash QStash.
-// Called by the client whenever an event with a reminder is created/updated.
+// Schedules a precise push reminder for a one-off event via a delayed QStash
+// message. This is the "exact time" path; cron.js is the fallback that also
+// covers recurring events and reminders too far ahead for a delayed message.
 
-import { Client as QStashClient } from '@upstash/qstash';
+import { getQStash, parseBody, getBaseUrl } from '../_lib/push.js';
 
-function getQStashClient() {
-  const token = process.env.QSTASH_TOKEN;
-  const baseUrl = process.env.QSTASH_URL || undefined;
-  return new QStashClient({
-    token,
-    ...(baseUrl ? { baseUrl } : {}),
-  });
-}
+// QStash caps how far ahead a message can be delayed (7 days on the free plan).
+// Anything beyond this is left to the cron.
+const MAX_DELAY_SECONDS = 6 * 24 * 60 * 60;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const qstash = getQStashClient();
-
   try {
-    const data = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const { userId, event, reminderMinutes } = data || {};
+    const { userId, event, reminderMinutes } = parseBody(req);
 
     if (!userId || !event || !event.id || !event.start || reminderMinutes == null) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    // Calculate when to deliver the notification
     const eventStart = new Date(event.start);
     const notifyAt = new Date(eventStart.getTime() - reminderMinutes * 60 * 1000);
     const nowMs = Date.now();
 
-    // Don't schedule if the notification time has already passed
     if (notifyAt.getTime() <= nowMs) {
       return res.status(200).json({ skipped: true, reason: 'Notification time already passed' });
     }
 
     const delaySeconds = Math.floor((notifyAt.getTime() - nowMs) / 1000);
+    if (delaySeconds > MAX_DELAY_SECONDS) {
+      return res.status(200).json({ skipped: true, reason: 'Too far ahead; handled by cron', scheduledFor: notifyAt.toISOString() });
+    }
 
-    // Build the callback URL dynamically
-    const host = req.headers['x-forwarded-host'] || req.headers.host;
-    const proto = req.headers['x-forwarded-proto'] || 'https';
-    const baseUrl = process.env.APP_URL && !process.env.APP_URL.includes('tu-proyecto')
-      ? process.env.APP_URL
-      : `${proto}://${host}`;
-    const notifyUrl = `${baseUrl.replace(/\/$/, '')}/api/push/notify`;
-
-    // Use event ID as QStash message ID for deduplication / cancellation
-    const messageId = `${userId}:${event.id}:${reminderMinutes}`;
+    const notifyUrl = `${getBaseUrl(req)}/api/push/notify`;
+    const messageId = `${userId}_${event.id}_${reminderMinutes}_${eventStart.getTime()}`.replace(/[^\w-]/g, '_');
 
     console.log(`[schedule] Scheduling QStash push to ${notifyUrl} in ${delaySeconds}s for event ${event.id}`);
 
-    await qstash.publishJSON({
+    await getQStash().publishJSON({
       url: notifyUrl,
-      body: {
-        userId,
-        event,
-        reminderMinutes,
-      },
+      body: { userId, event, reminderMinutes },
       delay: delaySeconds,
-      headers: {
-        'X-Upstash-Deduplication-Id': messageId,
-      },
+      deduplicationId: messageId,
     });
 
     return res.status(200).json({ success: true, scheduledFor: notifyAt.toISOString() });
