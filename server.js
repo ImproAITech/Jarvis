@@ -49,6 +49,11 @@ app.post('/api/push/test', async (req, res) => {
   await testHandler(req, res);
 });
 
+const { default: statusHandler } = await import('./api/push/status.js');
+app.post('/api/push/status', async (req, res) => {
+  await statusHandler(req, res);
+});
+
 app.post('/api/push/subscribe', async (req, res) => {
   await subscribeHandler(req, res);
 });

@@ -505,6 +505,7 @@ class JarvisApp {
                 <option value="5">5 minutos antes</option>
                 <option value="10">10 minutos antes</option>
                 <option value="15">15 minutos antes</option>
+                <option value="20">20 minutos antes</option>
                 <option value="30">30 minutos antes</option>
                 <option value="60">1 hora antes</option>
                 <option value="120">2 horas antes</option>
@@ -623,9 +624,12 @@ class JarvisApp {
               <select class="custom-select" id="recurringReminder">
                 <option value="default">Usar predeterminado de Ajustes</option>
                 <option value="5">5 minutos antes</option>
+                <option value="10">10 minutos antes</option>
                 <option value="15">15 minutos antes</option>
+                <option value="20">20 minutos antes</option>
                 <option value="30">30 minutos antes</option>
                 <option value="60">1 hora antes</option>
+                <option value="120">2 horas antes</option>
                 <option value="1440">1 día antes</option>
                 <option value="0">Al comenzar</option>
                 <option value="-1">Sin recordatorio</option>
@@ -989,7 +993,8 @@ class JarvisApp {
       const location = document.getElementById('recurringLocation').value.trim();
       const description = document.getElementById('recurringDescription').value.trim();
       const remVal = document.getElementById('recurringReminder').value;
-      const reminder_minutes = remVal === 'default' ? undefined : parseInt(remVal, 10);
+      const remParsed = parseInt(remVal, 10);
+      const reminder_minutes = remVal === 'default' || Number.isNaN(remParsed) ? undefined : remParsed;
       const activeChip = document.querySelector('#recurringColorPicker .color-chip.active');
       const color = activeChip?.getAttribute('data-color') || 'cyan';
 
@@ -2009,8 +2014,15 @@ class JarvisApp {
       document.getElementById('recurringDuration').value = evt.duration_minutes;
       document.getElementById('recurringLocation').value = evt.location || '';
       document.getElementById('recurringDescription').value = evt.description || '';
-      document.getElementById('recurringReminder').value =
-        evt.reminder_minutes !== undefined ? String(evt.reminder_minutes) : 'default';
+      // Make sure the saved value exists in the list (e.g. 45 set via chat),
+      // otherwise the select goes blank and saving would store NaN.
+      const remSelect = document.getElementById('recurringReminder');
+      const remStr = evt.reminder_minutes !== undefined && evt.reminder_minutes !== null && !Number.isNaN(Number(evt.reminder_minutes))
+        ? String(evt.reminder_minutes) : 'default';
+      if (![...remSelect.options].some(o => o.value === remStr)) {
+        remSelect.add(new Option(`${remStr} minutos antes`, remStr));
+      }
+      remSelect.value = remStr;
       // color
       const chip = document.querySelector(`#recurringColorPicker .color-chip[data-color="${evt.color}"]`);
       if (chip) {

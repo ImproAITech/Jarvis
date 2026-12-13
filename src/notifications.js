@@ -237,6 +237,35 @@ class NotificationManager {
       bad(`Push de prueba falló: ${e.message}`);
     }
 
+    // What the server will send next and what it already sent
+    try {
+      const res = await fetch('/api/push/status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: getUserId() }),
+      });
+      const st = await res.json();
+      const fmt = (ms) => new Date(ms).toLocaleString('es-MX', {
+        weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+      });
+      info(`Zona horaria en servidor: ${st.timeZone || '?'} · aviso predeterminado: ${st.defaultReminderMinutes ?? '?'} min`);
+
+      lines.push('', '📅 PRÓXIMOS AVISOS DEL SERVIDOR (48 h):');
+      if (!st.upcoming?.length) lines.push('   (ninguno)');
+      for (const u of st.upcoming || []) {
+        lines.push(`• ${fmt(u.at)} — ${u.body}`);
+      }
+
+      lines.push('', '📨 ÚLTIMOS ENVÍOS:');
+      if (!st.log?.length) lines.push('   (ninguno todavía)');
+      for (const l of st.log || []) {
+        const icon = l.result === 'sent' ? '✅' : '⚠️';
+        lines.push(`${icon} ${fmt(l.t)} [${l.source}] ${l.result === 'sent' ? '' : l.result + ' · '}${l.body || l.key}`);
+      }
+    } catch (e) {
+      bad(`No se pudo leer el estado del servidor: ${e.message}`);
+    }
+
     return lines;
   }
 

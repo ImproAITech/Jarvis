@@ -71,7 +71,7 @@ export default async function handler(req, res) {
       timeZone,
     });
 
-    const result = await sendPushToUser(redis, userId, key, payload);
+    const result = await sendPushToUser(redis, userId, key, payload, 'exacto');
     if (result === 'no-subscription') {
       console.warn(`[notify] No subscription found for userId: ${userId}`);
     }

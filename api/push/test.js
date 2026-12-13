@@ -24,7 +24,7 @@ export default async function handler(req, res) {
       badge: '/icon-192.png',
       tag: 'jarvis-server-test',
       data: { url: '/' },
-    });
+    }, 'prueba');
 
     return res.status(200).json({ result });
   } catch (err) {

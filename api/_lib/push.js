@@ -18,6 +18,7 @@ export const keys = {
   data: (userId) => `push:data:${userId}`,
   dead: (userId) => `push:dead:${userId}`,
   sent: (userId, key) => `push:sent:${userId}:${key}`,
+  log: (userId) => `push:log:${userId}`,
   users: 'push:users',
   cronFlag: `push:cron:${CRON_VERSION}`,
 };
@@ -124,7 +125,28 @@ export function initVapid() {
  * Returns 'sent' | 'duplicate' | 'no-subscription' | 'expired'.
  * Throws on unexpected errors (after releasing the dedupe lock).
  */
-export async function sendPushToUser(redis, userId, dedupeKey, payload) {
+/** Keeps the last 40 send attempts per user, shown in the app's diagnostics. */
+async function logSend(redis, userId, entry) {
+  try {
+    const k = keys.log(userId);
+    await redis.lpush(k, JSON.stringify({ t: Date.now(), ...entry }));
+    await redis.ltrim(k, 0, 39);
+    await redis.expire(k, 60 * 60 * 24 * 7);
+  } catch { /* logging must never break sending */ }
+}
+
+export async function sendPushToUser(redis, userId, dedupeKey, payload, source = 'unknown') {
+  const result = await sendPushInner(redis, userId, dedupeKey, payload).catch(async (err) => {
+    await logSend(redis, userId, { key: dedupeKey, source, result: `error ${err?.statusCode || ''}`.trim(), body: payload.body });
+    throw err;
+  });
+  if (result !== 'duplicate') {
+    await logSend(redis, userId, { key: dedupeKey, source, result, body: payload.body });
+  }
+  return result;
+}
+
+async function sendPushInner(redis, userId, dedupeKey, payload) {
   const subRaw = await redis.get(keys.sub(userId));
   if (!subRaw) return 'no-subscription';
   const subscription = typeof subRaw === 'string' ? JSON.parse(subRaw) : subRaw;
@@ -136,7 +158,12 @@ export async function sendPushToUser(redis, userId, dedupeKey, payload) {
 
   try {
     initVapid();
-    await webpush.sendNotification(subscription, JSON.stringify(payload), { TTL: 60 * 60 * 6 });
+    // urgency 'high' → APNs priority 10: delivered immediately even when the
+    // iPhone is locked / in low power, instead of at a "convenient" time.
+    await webpush.sendNotification(subscription, JSON.stringify(payload), {
+      TTL: 60 * 60 * 6,
+      urgency: 'high',
+    });
     return 'sent';
   } catch (err) {
     if (err.statusCode === 410 || err.statusCode === 404) {
@@ -286,6 +313,12 @@ function triggersFor({ evt, startMs, settings, keyBase, timeZone }) {
     });
   }
   return out;
+}
+
+/** Reminders the server will send in the next `horizonMs`, sorted by time. */
+export function computeUpcomingReminders(data, nowMs, horizonMs) {
+  return computeDueReminders(data, nowMs, { earlyMs: horizonMs, lateMs: 0 })
+    .sort((a, b) => a.at - b.at);
 }
 
 /**

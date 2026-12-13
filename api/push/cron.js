@@ -57,7 +57,7 @@ export default async function handler(req, res) {
 
       for (const reminder of due) {
         try {
-          const result = await sendPushToUser(redis, userId, reminder.key, reminder.payload);
+          const result = await sendPushToUser(redis, userId, reminder.key, reminder.payload, 'cron');
           if (result === 'sent') summary.sent++;
           else if (result === 'duplicate') summary.duplicate++;
           else if (result === 'no-subscription') summary.noSubscription++;
