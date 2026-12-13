@@ -1,4 +1,5 @@
 import './style.css';
+import './theme-noir.css';
 import { store } from './store.js';
 import { sendMessageToJarvis, testGeminiApiKey } from './ai.js';
 import { calendarTools, financeTools, formatCurrency, formatDateTime, parseToLocalDate } from './tools.js';
@@ -171,7 +172,7 @@ class JarvisApp {
               <h2 class="section-title">Agenda</h2>
               <p class="section-subtitle">Eventos y recordatorios sincronizados</p>
             </div>
-            <button class="icon-btn" id="btnOpenAddEvent" title="Nuevo evento" style="background: rgba(0, 240, 255, 0.15); color: var(--accent-cyan);">
+            <button class="icon-btn" id="btnOpenAddEvent" title="Nuevo evento" style="background: transparent; color: var(--accent-cyan);">
               ${ICONS.plus}
             </button>
           </div>
@@ -205,7 +206,7 @@ class JarvisApp {
               <h2 class="section-title">Finanzas</h2>
               <p class="section-subtitle">Control de gastos e ingresos en MXN</p>
             </div>
-            <button class="icon-btn" id="btnOpenAddTx" title="Registrar movimiento" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald);">
+            <button class="icon-btn" id="btnOpenAddTx" title="Registrar movimiento" style="background: transparent; color: var(--text-primary);">
               ${ICONS.plus}
             </button>
           </div>
@@ -316,7 +317,7 @@ class JarvisApp {
               <div>
                 <label class="field-label">
                   <span>Recordatorios de Calendario</span>
-                  <span id="notifStatusBadge" style="font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(0, 240, 255, 0.15); color: var(--accent-cyan);">
+                  <span id="notifStatusBadge" style="font-size: 11px; padding: 2px 8px; border-radius: 0; border: 1px solid rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.1em; font-size: 9px; color: var(--text-primary);">
                     ${notificationManager.getPermission() === 'granted' ? 'Activadas ✓' : 'Pendiente'}
                   </span>
                 </label>
@@ -360,7 +361,7 @@ class JarvisApp {
               <button type="button" class="btn-secondary" id="btnPushDiagnostics" style="width: 100%; margin-top: 8px; padding: 10px 12px; font-size: 13px;">
                 Diagnóstico de notificaciones en segundo plano 🩺
               </button>
-              <pre id="pushDiagOutput" style="display: none; margin-top: 8px; padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.3); font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text;"></pre>
+              <pre id="pushDiagOutput" style="display: none; margin-top: 8px; padding: 10px; border-radius: 0; border: 1px solid var(--border-glass); background: transparent; font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text;"></pre>
             </div>
           </div>
 
@@ -407,7 +408,7 @@ class JarvisApp {
           <!-- Widget / Shortcut de iOS -->
           <div class="settings-group">
             <div class="settings-group-title">⚡ Acceso Rápido al Chat (Shortcut de iOS)</div>
-            <div class="install-card" style="border-color: rgba(0,240,255,0.25);">
+            <div class="install-card">
               <div style="font-weight: 700; font-size: 14px; color: #FFFFFF; margin-bottom: 2px;">Escríbele a Jarvis desde la pantalla de inicio</div>
               <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;">Crea un Atajo de Apple que pide tu mensaje y abre la app de Jarvis directo al chat.</div>
               <div class="install-step">
@@ -434,7 +435,7 @@ class JarvisApp {
                 <div class="install-step-num">6</div>
                 <div>Toca <strong>Listo</strong>. Mantén presionado el atajo → <strong>"Agregar a pantalla de inicio"</strong>.</div>
               </div>
-              <div style="margin-top: 10px; padding: 8px 10px; background: rgba(0,240,255,0.08); border-radius: 8px; font-size: 11px; color: var(--text-secondary); line-height: 1.5;">
+              <div style="margin-top: 10px; padding: 8px 10px; background: transparent; border: 1px solid var(--border-glass); border-radius: 0; font-size: 11px; color: var(--text-secondary); line-height: 1.5;">
                 ⚠️ La primera vez que ejecutes el atajo, iOS pedirá permiso para <strong>leer el portapapeles</strong>. Toca <strong>"Permitir"</strong> para que Jarvis reciba tu mensaje automáticamente.
               </div>
             </div>
@@ -1525,7 +1526,7 @@ class JarvisApp {
     s = s.replace(/_([^_\n]+?)_/g, '<em>$1</em>');
 
     // Inline code: `code`
-    s = s.replace(/`([^`]+?)`/g, '<code style="background:rgba(0,240,255,0.1);padding:1px 5px;border-radius:4px;font-size:12px;">$1</code>');
+    s = s.replace(/`([^`]+?)`/g, '<code style="background:rgba(255,255,255,0.08);padding:1px 5px;border-radius:0;font-size:12px;">$1</code>');
 
     // Process line by line for lists and tables
     const lines = s.split('\n');
