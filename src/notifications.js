@@ -2,6 +2,9 @@
 // Handles both in-app (setInterval) and server-push (background) notifications
 import { store } from './store.js';
 
+// Shown in the push diagnostics to confirm which build the phone is running
+const APP_BUILD = '2026-12-13';
+
 // VAPID public key — matches the private key stored in Vercel env vars
 const VAPID_PUBLIC_KEY = 'BPl9N1_g5KBgCsi5UrTlbtqV2CLzSUkaBe70FLl1AuLm0mfxim5hZH0zWPKgm3o1u_cf8zM8gTf2uYvSyeLfLIQ';
 
@@ -102,6 +105,7 @@ class NotificationManager {
         return null;
       }
 
+      this.lastPushError = null;
       const reg = await navigator.serviceWorker.ready;
       const userId = getUserId();
 
@@ -132,6 +136,7 @@ class NotificationManager {
         body: JSON.stringify({ userId, subscription: sub.toJSON() }),
       });
       const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`Servidor respondió ${res.status} ${json.error || ''}`.trim());
 
       // The server saw this endpoint rejected by the push service → make a new one
       if (json.stale && !forceNew) {
@@ -144,8 +149,95 @@ class NotificationManager {
       return sub;
     } catch (err) {
       console.error('[Jarvis] Error suscribiendo a Web Push:', err);
+      this.lastPushError = `${err?.name || 'Error'}: ${err?.message || err}`;
       return null;
     }
+  }
+
+  /**
+   * Runs the full push chain step by step and returns human-readable lines,
+   * so problems can be diagnosed on a phone without dev tools.
+   */
+  async runPushDiagnostics() {
+    const lines = [];
+    const ok = (m) => lines.push(`✅ ${m}`);
+    const bad = (m) => lines.push(`❌ ${m}`);
+    const info = (m) => lines.push(`ℹ️ ${m}`);
+    const withTimeout = (p, ms, label) => Promise.race([
+      p,
+      new Promise((_, rej) => setTimeout(() => rej(new Error(`${label}: sin respuesta en ${ms / 1000}s`)), ms)),
+    ]);
+
+    info(`Origen: ${location.origin}`);
+    info(`Versión app: ${APP_BUILD} · ${this.isStandalone() ? 'instalada' : 'navegador'}`);
+    info(`ID: ${getUserId()}`);
+
+    if (!this.isSupported()) { bad('Este navegador no soporta notificaciones'); return lines; }
+    const perm = Notification.permission;
+    if (perm === 'granted') ok('Permiso de notificaciones concedido');
+    else { bad(`Permiso de notificaciones: ${perm}. Actívalo en Ajustes del iPhone → Notificaciones → Jarvis`); return lines; }
+
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      bad('Web Push no disponible (¿abriste Jarvis desde el icono de inicio?)');
+      return lines;
+    }
+
+    let reg;
+    try {
+      reg = await withTimeout(navigator.serviceWorker.ready, 6000, 'Service worker');
+      const swUrl = reg.active?.scriptURL || '(ninguno)';
+      ok(`Service worker activo: ${swUrl.replace(location.origin, '')}`);
+      try { await reg.update(); } catch { /* ignore */ }
+    } catch (e) {
+      bad(e.message);
+      return lines;
+    }
+
+    try {
+      const existing = await reg.pushManager.getSubscription();
+      if (existing) {
+        info(`Suscripción existente: ${new URL(existing.endpoint).host}${this.isSubscriptionUnusable(existing) ? ' (inválida, se renovará)' : ''}`);
+      } else {
+        info('No había suscripción, se creará una');
+      }
+    } catch (e) {
+      bad(`Error leyendo suscripción: ${e.message}`);
+    }
+
+    // Force a fresh registration with the server
+    const sub = await withTimeout(this.subscribeToWebPush(), 15000, 'Suscripción').catch(e => { bad(e.message); return null; });
+    if (sub) ok('Suscripción registrada en el servidor');
+    else { bad(`No se pudo suscribir: ${this.lastPushError || 'error desconocido'}`); return lines; }
+
+    try {
+      clearTimeout(this._syncTimer);
+      const json = await this._doSync();
+      if (json?.success) {
+        ok(`Eventos sincronizados: ${json.events} eventos, ${json.recurring} programados`);
+        if (json.cron?.ok) ok('Cron del servidor activo');
+        else bad(`Cron del servidor: ${json.cron?.reason || 'desconocido'}`);
+      } else {
+        bad(`Sincronización falló: ${json?.error || 'sin respuesta'}`);
+      }
+    } catch (e) {
+      bad(`Sincronización falló: ${e.message}`);
+    }
+
+    try {
+      const res = await fetch('/api/push/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: getUserId() }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (json.result === 'sent') ok('Push de prueba enviado desde el servidor: debería llegarte en unos segundos');
+      else if (json.result === 'duplicate') info('Push de prueba ya enviado hace un momento, espera 20s');
+      else bad(`Push de prueba: ${json.result || json.error || res.status}${json.statusCode ? ` (${json.statusCode})` : ''}${json.details ? ` ${json.details}` : ''}`);
+    } catch (e) {
+      bad(`Push de prueba falló: ${e.message}`);
+    }
+
+    return lines;
   }
 
   isSubscriptionUnusable(sub) {
@@ -169,7 +261,7 @@ class NotificationManager {
    */
   syncToServer() {
     clearTimeout(this._syncTimer);
-    this._syncTimer = setTimeout(() => this._doSync(), 1500);
+    this._syncTimer = setTimeout(() => this._doSync().catch(() => {}), 1500);
   }
 
   async _doSync() {
@@ -196,8 +288,10 @@ class NotificationManager {
         console.log(`[Jarvis] Eventos sincronizados con el servidor (${json.events} eventos, ${json.recurring} programados) ✅`);
         if (json.cron && !json.cron.ok) console.warn('[Jarvis] Cron de recordatorios no configurado:', json.cron.reason);
       }
+      return json;
     } catch (err) {
       console.warn('[Jarvis] Error sincronizando eventos con el servidor:', err);
+      throw err;
     }
   }
 

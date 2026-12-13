@@ -44,6 +44,11 @@ app.all('/api/push/cron', async (req, res) => {
   await cronHandler(req, res);
 });
 
+const { default: testHandler } = await import('./api/push/test.js');
+app.post('/api/push/test', async (req, res) => {
+  await testHandler(req, res);
+});
+
 app.post('/api/push/subscribe', async (req, res) => {
   await subscribeHandler(req, res);
 });

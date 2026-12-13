@@ -357,6 +357,10 @@ class JarvisApp {
                   Probar Alerta Ahora 🔔
                 </button>
               </div>
+              <button type="button" class="btn-secondary" id="btnPushDiagnostics" style="width: 100%; margin-top: 8px; padding: 10px 12px; font-size: 13px;">
+                Diagnóstico de notificaciones en segundo plano 🩺
+              </button>
+              <pre id="pushDiagOutput" style="display: none; margin-top: 8px; padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.3); font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text;"></pre>
             </div>
           </div>
 
@@ -791,7 +795,11 @@ class JarvisApp {
     const btnEnableNotifications = document.getElementById('btnEnableNotifications');
     btnEnableNotifications?.addEventListener('click', async () => {
       if (notificationManager.getPermission() === 'granted') {
-        this.showToast('Las notificaciones ya están activadas ✓');
+        // Re-register with the server in case the subscription was lost
+        const sub = await notificationManager.subscribeToWebPush();
+        this.showToast(sub
+          ? 'Notificaciones activas y registradas en el servidor ✓'
+          : 'Permiso concedido, pero falló el registro. Usa el Diagnóstico 🩺');
         return;
       }
       const granted = await notificationManager.requestPermission();
@@ -811,6 +819,24 @@ class JarvisApp {
     btnTestNotif?.addEventListener('click', async () => {
       const result = await notificationManager.sendTestNotification();
       this.showToast(result.success ? '🔔 Alerta de prueba enviada' : result.message);
+    });
+
+    // Push diagnostics (works on the phone without dev tools)
+    const btnDiag = document.getElementById('btnPushDiagnostics');
+    btnDiag?.addEventListener('click', async () => {
+      const out = document.getElementById('pushDiagOutput');
+      if (!out) return;
+      btnDiag.disabled = true;
+      out.style.display = 'block';
+      out.textContent = 'Revisando… (puede tardar unos segundos)';
+      try {
+        const lines = await notificationManager.runPushDiagnostics();
+        out.textContent = lines.join('\n');
+      } catch (e) {
+        out.textContent = `❌ Error inesperado: ${e?.message || e}`;
+      } finally {
+        btnDiag.disabled = false;
+      }
     });
 
     // Default reminder setting change
