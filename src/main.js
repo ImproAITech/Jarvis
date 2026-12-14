@@ -1436,11 +1436,15 @@ class JarvisApp {
   }
 
   renderAll() {
-    this.renderChatMessages();
-    this.renderCalendar();
-    this.renderFinances();
-    this.renderSettings();
-    this.updateStatusBadge();
+    // Render each section independently: a bug in one section must not stop
+    // the others (or the rest of app start-up) from running.
+    for (const name of ['renderChatMessages', 'renderCalendar', 'renderFinances', 'renderSettings', 'updateStatusBadge']) {
+      try {
+        this[name]();
+      } catch (err) {
+        console.error(`[Jarvis] Error en ${name}:`, err);
+      }
+    }
   }
 
   renderChatMessages() {
@@ -2264,7 +2268,7 @@ class JarvisApp {
         } else {
           contentHtml += expenseCats.map(cat => {
             const limit = budgets[cat] || 0;
-            const spent = catMap[cat] || 0;
+            const spent = monthCatMap[cat] || 0;
             const pct = limit > 0 ? Math.min(Math.round((spent / limit) * 100), 100) : 0;
             const overLimit = limit > 0 && spent > limit;
             const barColor = overLimit

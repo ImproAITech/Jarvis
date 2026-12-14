@@ -179,7 +179,10 @@ class Store {
   }
 
   notify(topic, data) {
-    this.subscribers.forEach(cb => cb(topic, data));
+    this.subscribers.forEach(cb => {
+      // One failing listener must not block the others or the caller
+      try { cb(topic, data); } catch (err) { console.error(`[store] Error en listener de "${topic}":`, err); }
+    });
   }
 
   // --- CALENDAR ---
