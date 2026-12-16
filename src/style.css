@@ -905,8 +905,10 @@ html, body {
   stroke: currentColor;
 }
 
-.event-delete-btn:hover {
-  color: var(--accent-rose);
+@media (hover: hover) and (pointer: fine) {
+  .event-delete-btn:hover {
+    color: var(--accent-rose);
+  }
 }
 
 /* ========================================================
@@ -963,9 +965,11 @@ html, body {
   gap: 6px;
 }
 
-.finance-period-pill:hover {
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.05);
+@media (hover: hover) and (pointer: fine) {
+  .finance-period-pill:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.05);
+  }
 }
 
 .finance-period-pill.active {
@@ -1040,10 +1044,12 @@ html, body {
   z-index: 2;
 }
 
-.balance-comparison-banner:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(0, 240, 255, 0.3);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .balance-comparison-banner:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(0, 240, 255, 0.3);
+    transform: translateY(-1px);
+  }
 }
 
 .comparison-left {
@@ -1621,11 +1627,15 @@ html, body {
   align-items: center;
   justify-content: center;
 }
-.budget-edit-btn:hover {
-  background: rgba(0, 240, 255, 0.15);
+@media (hover: hover) and (pointer: fine) {
+  .budget-edit-btn:hover {
+    background: rgba(0, 240, 255, 0.15);
+  }
 }
-.budget-delete-btn:hover {
-  background: rgba(239, 68, 68, 0.18);
+@media (hover: hover) and (pointer: fine) {
+  .budget-delete-btn:hover {
+    background: rgba(239, 68, 68, 0.18);
+  }
 }
 
 .budget-bar-track {
@@ -1716,10 +1726,12 @@ html, body {
   transition: all 0.2s ease;
 }
 
-.btn-add-cat:hover {
-  background: rgba(0, 240, 255, 0.1);
-  border-color: var(--accent-cyan);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-add-cat:hover {
+    background: rgba(0, 240, 255, 0.1);
+    border-color: var(--accent-cyan);
+    transform: translateY(-1px);
+  }
 }
 
 .new-cat-panel {
@@ -1804,9 +1816,11 @@ html, body {
   pointer-events: none;
 }
 
-.recurring-card:hover {
-  background: rgba(20, 30, 55, 0.85);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .recurring-card:hover {
+    background: rgba(20, 30, 55, 0.85);
+    transform: translateY(-1px);
+  }
 }
 
 .recurring-card-top {
@@ -1903,10 +1917,12 @@ html, body {
   border-color: rgba(0, 240, 255, 0.2);
 }
 
-.recurring-edit-btn:hover {
-  background: rgba(0, 240, 255, 0.15);
-  border-color: rgba(0, 240, 255, 0.4);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .recurring-edit-btn:hover {
+    background: rgba(0, 240, 255, 0.15);
+    border-color: rgba(0, 240, 255, 0.4);
+    transform: translateY(-1px);
+  }
 }
 
 .recurring-edit-btn svg {
@@ -1921,10 +1937,12 @@ html, body {
   border-color: rgba(244, 63, 94, 0.2);
 }
 
-.recurring-delete-btn:hover {
-  background: rgba(244, 63, 94, 0.15);
-  border-color: rgba(244, 63, 94, 0.4);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .recurring-delete-btn:hover {
+    background: rgba(244, 63, 94, 0.15);
+    border-color: rgba(244, 63, 94, 0.4);
+    transform: translateY(-1px);
+  }
 }
 
 .recurring-delete-btn svg {
@@ -1973,8 +1991,10 @@ html, body {
   opacity: 0.75;
 }
 
-.event-edit-recurring-btn:hover {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .event-edit-recurring-btn:hover {
+    opacity: 1;
+  }
 }
 
 .event-edit-recurring-btn svg {
@@ -2002,8 +2022,10 @@ html, body {
   position: relative;
 }
 
-.color-chip:hover {
-  transform: scale(1.15);
+@media (hover: hover) and (pointer: fine) {
+  .color-chip:hover {
+    transform: scale(1.15);
+  }
 }
 
 .color-chip.active {
@@ -2052,9 +2074,11 @@ html, body {
   gap: 6px;
 }
 
-.recurrence-type-btn:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.04);
+@media (hover: hover) and (pointer: fine) {
+  .recurrence-type-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
 
 .recurrence-type-btn.active {
@@ -2086,10 +2110,12 @@ html, body {
   user-select: none;
 }
 
-.weekday-pill:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  color: var(--text-primary);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .weekday-pill:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+    transform: translateY(-1px);
+  }
 }
 
 .weekday-pill.active {
@@ -2119,9 +2145,11 @@ html, body {
   transition: background 0.15s, opacity 0.15s;
 }
 
-.btn-text-sm:hover {
-  background: rgba(6, 182, 212, 0.12);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .btn-text-sm:hover {
+    background: rgba(6, 182, 212, 0.12);
+    text-decoration: underline;
+  }
 }
 
 .recurring-weekday-summary {

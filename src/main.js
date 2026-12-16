@@ -21,7 +21,11 @@ const ICONS = {
   mic: `<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>`,
   speaker: `<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>`,
   speakerMute: `<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>`,
-  bell: `<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>`
+  bell: `<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>`,
+  repeat: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`,
+  globe: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+  receipt: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`,
+  pencil: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>`
 };
 
 class JarvisApp {
@@ -187,7 +191,7 @@ class JarvisApp {
           <div class="recurring-section">
             <div class="recurring-section-header">
               <div class="recurring-section-title">
-                <span class="recurring-icon">🔁</span>
+                <span class="recurring-icon ui-icon">${ICONS.repeat}</span>
                 <span>Eventos Programados</span>
               </div>
               <button class="icon-btn recurring-add-btn" id="btnOpenAddRecurring" title="Agregar evento programado">
@@ -1757,9 +1761,9 @@ class JarvisApp {
       }
 
       const accentColor = evt.isRecurring ? (COLOR_VARS[evt.color] || COLOR_VARS.cyan) : '';
-      const accentStyle = evt.isRecurring ? `border-left: 3px solid ${accentColor};` : '';
+      const accentStyle = evt.isRecurring ? `--event-accent: ${accentColor};` : '';
       const recurringBadge = evt.isRecurring
-        ? `<span class="recurring-timeline-badge" style="color:${accentColor};">🔁 ${evt.recurrenceBadge || 'Programado'}</span>`
+        ? `<span class="recurring-timeline-badge" style="color:${accentColor};"><span class="ui-icon">${ICONS.repeat}</span>${evt.recurrenceBadge || 'Programado'}</span>`
         : '';
 
       return `
@@ -1936,7 +1940,7 @@ class JarvisApp {
       const schedText = this.getRecurringScheduleText(r);
 
       return `
-        <div class="recurring-card" style="border-left: 3px solid ${color};">
+        <div class="recurring-card">
           <div class="recurring-card-top">
             <div class="recurring-card-dot" style="background: ${color};"></div>
             <div class="recurring-card-info">
@@ -2119,10 +2123,10 @@ class JarvisApp {
         <!-- Period Switcher: General vs Mes -->
         <div class="finance-period-selector" id="financePeriodSelector">
           <button type="button" class="finance-period-pill ${isGeneral ? 'active' : ''}" data-period="general">
-            <span>🌐</span> Balance General
+            <span class="ui-icon">${ICONS.globe}</span> Balance General
           </button>
           <button type="button" class="finance-period-pill ${!isGeneral ? 'active' : ''}" data-period="month">
-            <span>📅</span> ${monthName}
+            <span class="ui-icon">${ICONS.calendar}</span> ${monthName}
           </button>
         </div>
 
@@ -2139,7 +2143,7 @@ class JarvisApp {
         <!-- Dual Comparison Banner: Shows the other period's metrics at a glance -->
         <div class="balance-comparison-banner" id="btnToggleBalancePeriod" title="Toca para alternar vista">
           <div class="comparison-left">
-            <span class="comparison-icon">${isGeneral ? '📅' : '🌐'}</span>
+            <span class="comparison-icon ui-icon">${isGeneral ? ICONS.calendar : ICONS.globe}</span>
             <span class="comparison-title">${isGeneral ? `Mes actual (${monthName}):` : 'Balance General Acumulado:'}</span>
           </div>
           <div class="comparison-right">
@@ -2170,7 +2174,7 @@ class JarvisApp {
 
         <!-- Mini Stats Strip -->
         <div class="balance-stats-mini-row">
-          <span>🧾 ${activeTxCount} movimiento${activeTxCount !== 1 ? 's' : ''} ${isGeneral ? 'en total' : 'este mes'}</span>
+          <span class="ui-icon-row"><span class="ui-icon">${ICONS.receipt}</span>${activeTxCount} movimiento${activeTxCount !== 1 ? 's' : ''} ${isGeneral ? 'en total' : 'este mes'}</span>
           <span>•</span>
           <span>${isGeneral ? (generalBalance >= 0 ? 'Fondo neto positivo' : 'Déficit acumulado') : (monthBalance >= 0 ? 'Superávit mensual' : 'Déficit mensual')}</span>
         </div>
@@ -2244,10 +2248,10 @@ class JarvisApp {
       let contentHtml = `
         <div class="category-tabs-bar">
           <button type="button" class="cat-tab-btn ${isExpenseTab ? 'active' : ''}" id="catTabExpense">
-            🔴 Gastos y Presupuestos (${expenseCats.length})
+            <span class="cat-dot expense"></span>Gastos y Presupuestos (${expenseCats.length})
           </button>
           <button type="button" class="cat-tab-btn ${!isExpenseTab ? 'active' : ''}" id="catTabIncome">
-            🟢 Categorías de Ingreso (${incomeCats.length})
+            <span class="cat-dot income"></span>Categorías de Ingreso (${incomeCats.length})
           </button>
         </div>
       `;
@@ -2255,7 +2259,7 @@ class JarvisApp {
       if (isExpenseTab) {
         contentHtml += `
           <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.4;">
-            Personaliza tus categorías y límites mensuales. Toca ✏️ para editar el límite o 🗑️ para quitar la categoría.
+            Personaliza tus categorías y límites mensuales. Toca el lápiz para editar el límite o el bote para quitar la categoría.
           </p>
         `;
 
@@ -2294,8 +2298,8 @@ class JarvisApp {
                         ${overLimit ? ' ⚠️' : ''}
                       </span>
                     ` : '<span class="budget-no-limit">Sin límite</span>'}
-                    <button type="button" class="budget-action-btn budget-edit-btn" data-cat="${safeCat}" title="Editar límite">✏️</button>
-                    <button type="button" class="budget-action-btn budget-delete-btn" data-cat="${safeCat}" data-type="expense" title="Eliminar categoría">🗑️</button>
+                    <button type="button" class="budget-action-btn budget-edit-btn" data-cat="${safeCat}" title="Editar límite" aria-label="Editar límite">${ICONS.pencil}</button>
+                    <button type="button" class="budget-action-btn budget-delete-btn" data-cat="${safeCat}" data-type="expense" title="Eliminar categoría" aria-label="Eliminar categoría">${ICONS.trash}</button>
                   </div>
                 </div>
                 ${limit > 0 ? `
@@ -2363,7 +2367,7 @@ class JarvisApp {
                     <span class="budget-spent" style="color:var(--accent-emerald);">
                       ${formatCurrency(incomeAmt, currency)}
                     </span>
-                    <button type="button" class="budget-action-btn budget-delete-btn" data-cat="${safeCat}" data-type="income" title="Eliminar categoría">🗑️</button>
+                    <button type="button" class="budget-action-btn budget-delete-btn" data-cat="${safeCat}" data-type="income" title="Eliminar categoría" aria-label="Eliminar categoría">${ICONS.trash}</button>
                   </div>
                 </div>
               </div>

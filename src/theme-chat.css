@@ -35,8 +35,8 @@
 
   /* Text */
   --text-primary: #E9EDEF;
-  --text-secondary: #8696A0;
-  --text-muted: #667781;
+  --text-secondary: #A0ADB4;        /* 7.6:1 on cards */
+  --text-muted: #8696A0;            /* 5.7:1 on cards (was 3.8:1) */
 
   --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
   --radius-sm: 6px;
@@ -96,7 +96,7 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
   background: rgba(255, 255, 255, 0.099);
   color: var(--accent-cyan);
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   padding: 2px 7px;
 }
@@ -339,7 +339,9 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
   border: none;
   border-radius: 10px;
 }
-.balance-comparison-banner:hover { border: none; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .balance-comparison-banner:hover { border: none; transform: none; }
+}
 .comparison-arrow { color: var(--accent-cyan); }
 
 .summary-pill { background: var(--bg-primary); border: none; border-radius: 10px; }
@@ -371,7 +373,9 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 .tx-desc { font-size: 15px; font-weight: 500; }
 .tx-cat-date { font-size: 12px; color: var(--text-secondary); }
 
-.budget-edit-btn:hover { background: rgba(255, 255, 255, 0.066); }
+@media (hover: hover) and (pointer: fine) {
+  .budget-edit-btn:hover { background: rgba(255, 255, 255, 0.066); }
+}
 .budget-edit-row { background: var(--bg-primary); border: none; }
 
 .category-tabs-bar { background: var(--bg-primary); border: none; }
@@ -382,7 +386,9 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
   border: 1px dashed var(--border-glow);
   color: var(--accent-cyan);
 }
-.btn-add-cat:hover { background: rgba(255, 255, 255, 0.044); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-add-cat:hover { background: rgba(255, 255, 255, 0.044); }
+}
 .new-cat-panel { border: none; background: var(--bg-primary); }
 
 /* ── Settings (grouped lists) ──────────────────────────────────────────── */
@@ -472,7 +478,9 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
   border: none;
   border-radius: 999px;
 }
-.recurring-edit-btn:hover { background: rgba(255, 255, 255, 0.11); }
+@media (hover: hover) and (pointer: fine) {
+  .recurring-edit-btn:hover { background: rgba(255, 255, 255, 0.11); }
+}
 .recurring-delete-btn {
   background: rgba(241, 92, 109, 0.1);
   color: var(--accent-rose);
@@ -513,3 +521,225 @@ html, body { background: var(--bg-primary); color: var(--text-primary); }
 
 /* Active tab: white icon on a black pill */
 .tab-btn.active svg { background: #000000; }
+
+
+/* ==========================================================================
+   Polish layer — platform feel on iPhone + craft details.
+   Presentation only: no layout model or behaviour changes.
+   ========================================================================== */
+
+/* ── iPhone platform ───────────────────────────────────────────────────── */
+html {
+  overscroll-behavior: none;          /* no whole-app rubber band */
+  -webkit-text-size-adjust: 100%;
+}
+#app { height: 100%; height: 100dvh; }
+
+/* Inner scrollers keep their own bounce but don't drag the app with them */
+.tab-panel,
+.chat-messages-container,
+.modal-sheet,
+.date-selector-strip,
+.quick-prompts-bar { overscroll-behavior: contain; }
+
+/* 16px is what stops iOS from zooming into a field on focus */
+input,
+textarea,
+select,
+.chat-input,
+.custom-input,
+.custom-select { font-size: 16px; }
+
+/* Instant taps, and no text selection / callout when long-pressing controls */
+button,
+a,
+[role="button"],
+.chip,
+.date-pill,
+.tab-btn { touch-action: manipulation; }
+
+button,
+[role="button"],
+.chip,
+.date-pill,
+.tab-btn,
+.finance-period-pill,
+.cat-tab-btn,
+.weekday-pill,
+.recurrence-type-btn,
+.balance-comparison-banner {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Icons inside controls never steal the tap target */
+button svg,
+.ui-icon svg { pointer-events: none; }
+
+/* ── Press feedback (touch has no hover) ───────────────────────────────── */
+.btn-primary,
+.btn-secondary,
+.btn-send,
+.chip,
+.date-pill,
+.icon-btn,
+.finance-period-pill,
+.cat-tab-btn,
+.recurring-edit-btn,
+.recurring-delete-btn,
+.budget-action-btn,
+.event-delete-btn,
+.recurring-add-btn,
+.balance-comparison-banner {
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms ease-out, opacity 120ms ease-out;
+}
+.btn-primary:active,
+.btn-secondary:active,
+.btn-send:active,
+.chip:active,
+.date-pill:active,
+.icon-btn:active,
+.finance-period-pill:active,
+.cat-tab-btn:active,
+.recurring-edit-btn:active,
+.recurring-delete-btn:active,
+.budget-action-btn:active,
+.event-delete-btn:active,
+.recurring-add-btn:active,
+.balance-comparison-banner:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}
+
+/* ── Touch targets: 44px without changing the visual size ──────────────── */
+.icon-btn { width: 44px; height: 44px; }
+
+.chip,
+.event-delete-btn,
+.budget-action-btn,
+.recurring-edit-btn,
+.recurring-delete-btn,
+.finance-period-pill,
+.event-edit-recurring-btn { position: relative; }
+
+.chip::before,
+.event-delete-btn::before,
+.budget-action-btn::before,
+.recurring-edit-btn::before,
+.recurring-delete-btn::before,
+.finance-period-pill::before,
+.event-edit-recurring-btn::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* ── Type floor: nothing under 11px ────────────────────────────────────── */
+.event-reminder-badge,
+.badge-balance-type,
+.recurring-timeline-badge,
+.dot-sep { font-size: 11px; }
+
+/* Amounts line up digit-for-digit */
+.balance-amount,
+.pill-val,
+.tx-amt,
+.cat-bar-amt,
+.comparison-val,
+.budget-spent,
+.event-card-time,
+.msg-time { font-variant-numeric: tabular-nums; }
+
+/* ── Browser surfaces ──────────────────────────────────────────────────── */
+::selection { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+input, textarea { caret-color: #FFFFFF; }
+
+:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+.chat-input:focus-visible,
+.custom-input:focus-visible,
+.custom-select:focus-visible { outline: none; } /* fields show focus via their own ring */
+.custom-select:focus { box-shadow: 0 0 0 1.5px var(--accent-cyan); }
+
+/* ── Craft: no side bars on rounded boxes ──────────────────────────────── */
+.event-card::before { display: none; }
+
+/* Recurring events in the agenda keep their colour as a leading dot */
+.event-card[data-recurring-id] .event-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.event-card[data-recurring-id] .event-card-title::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--event-accent, #FFFFFF);
+}
+
+.recurring-card-dot { box-shadow: none; }
+
+.tool-badge {
+  border: none;
+  border-radius: 8px;
+  background: rgba(11, 20, 26, 0.45);
+}
+.tool-badge.finance-expense { background: rgba(241, 92, 109, 0.12); }
+.tool-badge.finance-income { background: rgba(37, 211, 102, 0.1); }
+.tool-badge.calendar { background: rgba(83, 189, 235, 0.1); }
+
+.recurring-weekday-summary {
+  border-left: none;
+  border-radius: 8px;
+}
+
+/* ── SVG icons that replaced emoji ─────────────────────────────────────── */
+.ui-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ui-icon svg { width: 14px; height: 14px; }
+.recurring-icon.ui-icon svg { width: 20px; height: 20px; }
+.recurring-icon.ui-icon { color: var(--text-secondary); background: none; }
+.recurring-timeline-badge { display: inline-flex; align-items: center; gap: 4px; }
+.recurring-timeline-badge .ui-icon svg { width: 12px; height: 12px; }
+.ui-icon-row { display: inline-flex; align-items: center; gap: 6px; }
+.comparison-icon.ui-icon { color: var(--text-secondary); }
+.comparison-icon.ui-icon svg { width: 16px; height: 16px; }
+
+.budget-action-btn { color: var(--text-secondary); }
+.budget-action-btn svg { width: 18px; height: 18px; }
+.budget-delete-btn { color: var(--accent-rose); }
+
+.cat-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--accent-rose);
+}
+.cat-dot.income { background: var(--accent-emerald); }
+
+/* ── Motion ────────────────────────────────────────────────────────────── */
+/* Messages arrive with a short ease-out instead of an overshooting bounce */
+.message-row { animation-duration: 200ms; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
