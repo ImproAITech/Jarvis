@@ -10,6 +10,7 @@
 
 import {
   getRedis, keys, computeDueReminders, sendPushToUser, ensureCronSchedule,
+  computeDailySummary,
 } from '../_lib/push.js';
 
 // The cron runs every 5 min, so accept reminders up to 2.5 min early.
@@ -53,11 +54,17 @@ export default async function handler(req, res) {
       if (data.settings?.notificationsEnabled === false) continue;
 
       const due = computeDueReminders(data, now, { earlyMs: EARLY_MS, lateMs: LATE_MS });
+      try {
+        const daily = computeDailySummary(data, now);
+        if (daily) due.push({ ...daily, source: 'resumen' });
+      } catch (err) {
+        console.error(`[cron] Daily summary failed for ${userId}:`, err?.message);
+      }
       summary.due += due.length;
 
       for (const reminder of due) {
         try {
-          const result = await sendPushToUser(redis, userId, reminder.key, reminder.payload, 'cron');
+          const result = await sendPushToUser(redis, userId, reminder.key, reminder.payload, reminder.source || 'cron');
           if (result === 'sent') summary.sent++;
           else if (result === 'duplicate') summary.duplicate++;
           else if (result === 'no-subscription') summary.noSubscription++;

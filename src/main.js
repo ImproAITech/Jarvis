@@ -354,6 +354,25 @@ class JarvisApp {
                 <input type="checkbox" id="settingNotifyOnStart" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;" checked />
               </div>
 
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0;">
+                <div>
+                  <div style="font-size: 13px; font-weight: 600;">Resumen diario</div>
+                  <div class="field-helper">Tus eventos del día y lo que llevas gastado en el mes.</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+                  <input type="time" id="settingDailySummaryTime" class="custom-input" value="08:00" aria-label="Hora del resumen diario" style="width: auto; padding: 6px 8px;" />
+                  <input type="checkbox" id="settingDailySummary" aria-label="Activar resumen diario" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;" checked />
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0;">
+                <div>
+                  <div style="font-size: 13px; font-weight: 600;">Alertas de presupuesto</div>
+                  <div class="field-helper">Aviso al llegar al 80% y al 100% del límite de una categoría.</div>
+                </div>
+                <input type="checkbox" id="settingBudgetAlerts" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;" checked />
+              </div>
+
               <div style="display: flex; gap: 8px; margin-top: 4px;">
                 <button type="button" class="btn-primary" id="btnEnableNotifications" style="flex: 1; padding: 10px 12px; font-size: 13px;">
                   ${notificationManager.getPermission() === 'granted' ? 'Permiso Concedido ✓' : 'Activar Alertas'}
@@ -862,6 +881,24 @@ class JarvisApp {
       this.showToast(e.target.checked ? '🔔 Alerta al comenzar activada' : '🔕 Alerta al comenzar desactivada');
     });
 
+    // Daily summary (sent by the server at the chosen time)
+    document.getElementById('settingDailySummary')?.addEventListener('change', (e) => {
+      store.updateSettings({ dailySummaryEnabled: e.target.checked });
+      const time = store.getSettings().dailySummaryTime || '08:00';
+      this.showToast(e.target.checked ? `☀️ Resumen diario activado (${time})` : 'Resumen diario desactivado');
+    });
+    document.getElementById('settingDailySummaryTime')?.addEventListener('change', (e) => {
+      if (!/^\d{1,2}:\d{2}$/.test(e.target.value)) return;
+      store.updateSettings({ dailySummaryTime: e.target.value });
+      this.showToast(`☀️ Resumen diario a las ${e.target.value}`);
+    });
+
+    // Budget alerts at 80% / 100% (sent by the server)
+    document.getElementById('settingBudgetAlerts')?.addEventListener('change', (e) => {
+      store.updateSettings({ budgetAlertsEnabled: e.target.checked });
+      this.showToast(e.target.checked ? '⚠️ Alertas de presupuesto activadas' : 'Alertas de presupuesto desactivadas');
+    });
+
     // Modals
     const modalAddEvent = document.getElementById('modalAddEvent');
     const modalAddTx = document.getElementById('modalAddTx');
@@ -1106,15 +1143,9 @@ class JarvisApp {
             const currency2 = store.getSettings().currency || 'MXN';
             const overBy = monthSpent - limit;
             const msg = `⚠️ Límite superado en "${category}": gastaste ${formatCurrency(monthSpent, currency2)} de ${formatCurrency(limit, currency2)} (te pasaste ${formatCurrency(overBy, currency2)})`;
+            // In-app notice only: the push alert (80% / 100%) comes from the
+            // server once the change is synced, for form and chat expenses alike.
             this.showToast(msg);
-            notificationManager.sendNotification(
-              `⚠️ Presupuesto superado: ${category}`,
-              {
-                body: `Este mes gastaste ${formatCurrency(monthSpent, currency2)} de tu límite de ${formatCurrency(limit, currency2)}. Te pasaste por ${formatCurrency(overBy, currency2)}.`,
-                tag: `budget-${category}`,
-                requireInteraction: false
-              }
-            );
           }
         }
       }
@@ -2627,6 +2658,13 @@ class JarvisApp {
 
     const notifyOnStartCheck = document.getElementById('settingNotifyOnStart');
     if (notifyOnStartCheck) notifyOnStartCheck.checked = settings.notifyOnStart !== false;
+
+    const dailySummaryCheck = document.getElementById('settingDailySummary');
+    if (dailySummaryCheck) dailySummaryCheck.checked = settings.dailySummaryEnabled !== false;
+    const dailySummaryTime = document.getElementById('settingDailySummaryTime');
+    if (dailySummaryTime) dailySummaryTime.value = settings.dailySummaryTime || '08:00';
+    const budgetAlertsCheck = document.getElementById('settingBudgetAlerts');
+    if (budgetAlertsCheck) budgetAlertsCheck.checked = settings.budgetAlertsEnabled !== false;
 
     // Show/hide groups based on provider
     const geminiKeyGroup = document.getElementById('geminiKeyGroup');

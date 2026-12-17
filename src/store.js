@@ -130,7 +130,10 @@ const getInitialSettings = () => ({
   userName: 'Usuario',
   voiceEnabled: false,
   defaultReminderMinutes: 15,
-  notifyOnStart: true
+  notifyOnStart: true,
+  dailySummaryEnabled: true,
+  dailySummaryTime: '08:00',
+  budgetAlertsEnabled: true
 });
 
 class Store {

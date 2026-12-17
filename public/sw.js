@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jarvis-pwa-v15';
+const CACHE_NAME = 'jarvis-pwa-v16';
 const META_CACHE = 'jarvis-meta';
 const STATIC_ASSETS = [
   '/',

@@ -3,7 +3,7 @@
 import { store } from './store.js';
 
 // Shown in the push diagnostics to confirm which build the phone is running
-const APP_BUILD = '2026-12-13';
+const APP_BUILD = '2026-12-16';
 
 // VAPID public key — matches the private key stored in Vercel env vars
 const VAPID_PUBLIC_KEY = 'BPl9N1_g5KBgCsi5UrTlbtqV2CLzSUkaBe70FLl1AuLm0mfxim5hZH0zWPKgm3o1u_cf8zM8gTf2uYvSyeLfLIQ';
@@ -293,6 +293,28 @@ class NotificationManager {
     this._syncTimer = setTimeout(() => this._doSync().catch(() => {}), 1500);
   }
 
+  /**
+   * This month's spending (same rules as the Finanzas tab) for the daily
+   * summary and the budget alerts the server sends.
+   */
+  _financeSnapshot() {
+    const now = new Date();
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const spentByCat = {};
+    let expense = 0;
+    for (const t of store.getTransactions()) {
+      const d = new Date(t.date);
+      if (t.type === 'income' || d.getMonth() !== now.getMonth() || d.getFullYear() !== now.getFullYear()) continue;
+      const amt = Number(t.amount) || 0;
+      expense += amt;
+      spentByCat[t.category] = (spentByCat[t.category] || 0) + amt;
+    }
+    const budgets = Object.entries(store.getBudgets())
+      .filter(([, limit]) => Number(limit) > 0)
+      .map(([category, limit]) => ({ category, limit: Number(limit), spent: spentByCat[category] || 0 }));
+    return { month, expense, budgets };
+  }
+
   async _doSync() {
     if (!this.isSupported() || Notification.permission !== 'granted') return;
     try {
@@ -307,9 +329,14 @@ class NotificationManager {
             defaultReminderMinutes: settings.defaultReminderMinutes,
             notifyOnStart: settings.notifyOnStart,
             notificationsEnabled: settings.notificationsEnabled,
+            dailySummaryEnabled: settings.dailySummaryEnabled,
+            dailySummaryTime: settings.dailySummaryTime,
+            budgetAlertsEnabled: settings.budgetAlertsEnabled,
+            currency: settings.currency,
           },
           events: store.getEvents(),
           recurring: store.getRecurringEvents(),
+          finance: this._financeSnapshot(),
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -602,7 +629,7 @@ class NotificationManager {
     // Keep the server copy of events/settings up to date
     if (!this._storeUnsub) {
       this._storeUnsub = store.subscribe((topic) => {
-        if (['calendar', 'recurring_events', 'settings', 'reset'].includes(topic)) {
+        if (['calendar', 'recurring_events', 'settings', 'reset', 'finance', 'budgets'].includes(topic)) {
           this.syncToServer();
         }
       });

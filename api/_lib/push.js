@@ -395,3 +395,143 @@ export function computeDueReminders(data, nowMs, { earlyMs, lateMs }) {
 
   return due;
 }
+
+// ── Daily summary & budget alerts ────────────────────────────────────────────
+
+const MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+  'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+function formatMoney(amount, currency) {
+  try {
+    return new Intl.NumberFormat('es-MX', {
+      style: 'currency', currency: currency || 'MXN', maximumFractionDigits: 0,
+    }).format(amount || 0);
+  } catch {
+    return `$${Math.round(amount || 0).toLocaleString('es-MX')}`;
+  }
+}
+
+function parseHHMM(value, fallback = '08:00') {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(value || fallback)) || /^(\d{1,2}):(\d{2})$/.exec(fallback);
+  return { hour: Math.min(23, parseInt(m[1], 10)), minute: Math.min(59, parseInt(m[2], 10)) };
+}
+
+/**
+ * Returns { key, payload } when the daily summary is due (from the chosen time
+ * up to 60 min later, so a missed cron tick still delivers it), else null.
+ */
+export function computeDailySummary(data, nowMs) {
+  const settings = data.settings || {};
+  if (settings.dailySummaryEnabled === false) return null;
+  const timeZone = isValidTimeZone(data.timeZone) ? data.timeZone : 'UTC';
+  const today = todayInZone(nowMs, timeZone);
+  const { hour, minute } = parseHHMM(settings.dailySummaryTime);
+  const at = zonedToUtc(today.year, today.month0, today.day, hour, minute, timeZone);
+  if (nowMs < at || nowMs > at + 60 * 60 * 1000) return null;
+
+  const dayStart = zonedToUtc(today.year, today.month0, today.day, 0, 0, timeZone);
+  const dayEnd = zonedToUtc(today.year, today.month0, today.day + 1, 0, 0, timeZone);
+  const items = [];
+
+  for (const evt of data.events || []) {
+    const startMs = new Date(evt.start_time).getTime();
+    if (startMs >= nowMs - 30 * 60000 && startMs < dayEnd && startMs >= dayStart) {
+      items.push({ startMs, title: evt.title });
+    }
+  }
+  const weekday = new Date(Date.UTC(today.year, today.month0, today.day)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(today.year, today.month0 + 1, 0)).getUTCDate();
+  for (const evt of data.recurring || []) {
+    const matches = evt.recurrence_type === 'weekly_days'
+      ? (evt.days_of_week || []).map(Number).includes(weekday)
+      : Math.min(evt.day_of_month || 1, daysInMonth) === today.day;
+    if (!matches) continue;
+    const startMs = zonedToUtc(today.year, today.month0, today.day, evt.start_hour || 0, evt.start_minute || 0, timeZone);
+    if (startMs >= nowMs - 30 * 60000) items.push({ startMs, title: evt.title });
+  }
+  items.sort((a, b) => a.startMs - b.startMs);
+
+  const lines = [];
+  if (items.length === 0) {
+    lines.push('📅 No tienes eventos hoy.');
+  } else {
+    const shown = items.slice(0, 4).map(i => `${formatTime(i.startMs, timeZone)} ${i.title}`);
+    const more = items.length > 4 ? ` y ${items.length - 4} más` : '';
+    lines.push(`📅 Hoy (${items.length}): ${shown.join(' · ')}${more}`);
+  }
+
+  // Spending this month (the snapshot is from the last sync; a new month
+  // without a sync yet means nothing spent so far).
+  const fin = data.finance;
+  const monthKey = `${today.year}-${String(today.month0 + 1).padStart(2, '0')}`;
+  const sameMonth = fin && fin.month === monthKey;
+  const expense = sameMonth ? fin.expense : 0;
+  lines.push(`💰 Llevas ${formatMoney(expense, settings.currency)} gastados en ${MONTHS_ES[today.month0]}.`);
+  if (sameMonth) {
+    const tight = (fin.budgets || [])
+      .filter(b => b.limit > 0 && b.spent / b.limit >= 0.8)
+      .map(b => `${b.category} ${Math.round((b.spent / b.limit) * 100)}%`);
+    if (tight.length) lines.push(`⚠️ Presupuesto: ${tight.slice(0, 3).join(' · ')}`);
+  }
+
+  const dateKey = `${today.year}-${today.month0 + 1}-${today.day}`;
+  return {
+    key: `daily_${dateKey}`,
+    payload: {
+      title: 'Jarvis — Tu resumen del día ☀️',
+      body: lines.join('\n'),
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: `daily_${dateKey}`,
+      data: { url: '/' },
+    },
+  };
+}
+
+/**
+ * Sends a push the first time a category reaches 80% and 100% of its monthly
+ * limit. Each level fires once per category per month.
+ */
+export async function checkBudgetAlerts(redis, userId, data) {
+  const settings = data.settings || {};
+  const fin = data.finance;
+  if (settings.notificationsEnabled === false || settings.budgetAlertsEnabled === false) return [];
+  if (!fin || !/^\d{4}-\d{2}$/.test(fin.month)) return [];
+
+  const sent = [];
+  for (const b of fin.budgets || []) {
+    if (!(b.limit > 0)) continue;
+    const ratio = b.spent / b.limit;
+    const level = ratio >= 1 ? 100 : ratio >= 0.8 ? 80 : 0;
+    if (!level) continue;
+
+    const catId = encodeURIComponent(b.category).slice(0, 80);
+    const markKey = (lvl) => `push:budget:${userId}:${fin.month}:${catId}:${lvl}`;
+    const fresh = await redis.set(markKey(level), 1, { nx: true, ex: 60 * 60 * 24 * 40 });
+    if (!fresh) continue;
+    // Reaching 100% straight away also covers the 80% warning
+    if (level === 100) await redis.set(markKey(80), 1, { nx: true, ex: 60 * 60 * 24 * 40 });
+
+    const money = (n) => formatMoney(n, settings.currency);
+    const body = level === 100
+      ? `Llegaste al límite de "${b.category}": llevas ${money(b.spent)} de ${money(b.limit)}${b.spent > b.limit ? ` (te pasaste ${money(b.spent - b.limit)})` : ''}.`
+      : `Llevas ${Math.round(ratio * 100)}% de tu límite en "${b.category}": ${money(b.spent)} de ${money(b.limit)}. Te quedan ${money(b.limit - b.spent)}.`;
+
+    try {
+      const result = await sendPushToUser(redis, userId, `budget_${fin.month}_${catId}_${level}`, {
+        title: level === 100 ? '⚠️ Presupuesto agotado' : '⚠️ Presupuesto casi agotado',
+        body,
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        tag: `budget-${b.category}`,
+        data: { url: '/' },
+      }, 'presupuesto');
+      sent.push({ category: b.category, level, result });
+    } catch (err) {
+      // Let a later sync retry it
+      await redis.del(markKey(level));
+      console.error(`[budget] Error sending alert for ${b.category}:`, err?.statusCode, err?.message);
+    }
+  }
+  return sent;
+}

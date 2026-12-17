@@ -5,10 +5,29 @@
 
 import {
   getRedis, parseBody, keys, SUB_TTL, isValidTimeZone, ensureCronSchedule,
+  checkBudgetAlerts,
 } from '../_lib/push.js';
 
 const MAX_EVENTS = 300;
 const MAX_RECURRING = 100;
+const MAX_BUDGETS = 50;
+
+function pickFinance(f) {
+  if (!f || typeof f !== 'object' || !/^\d{4}-\d{2}$/.test(String(f.month))) return null;
+  return {
+    month: String(f.month),
+    expense: Number(f.expense) || 0,
+    budgets: (Array.isArray(f.budgets) ? f.budgets : []).slice(0, MAX_BUDGETS).map(b => ({
+      category: String(b.category || '').slice(0, 80),
+      limit: Number(b.limit) || 0,
+      spent: Number(b.spent) || 0,
+    })).filter(b => b.category && b.limit > 0),
+  };
+}
+
+function pickTime(value) {
+  return /^\d{1,2}:\d{2}$/.test(String(value)) ? String(value) : '08:00';
+}
 
 function pickEvent(e) {
   return {
@@ -44,7 +63,7 @@ export default async function handler(req, res) {
   const redis = getRedis();
 
   try {
-    const { userId, timeZone, settings = {}, events = [], recurring = [] } = parseBody(req);
+    const { userId, timeZone, settings = {}, events = [], recurring = [], finance } = parseBody(req);
     if (!userId || typeof userId !== 'string') {
       return res.status(400).json({ error: 'Missing userId' });
     }
@@ -62,7 +81,12 @@ export default async function handler(req, res) {
         defaultReminderMinutes: settings.defaultReminderMinutes ?? 15,
         notifyOnStart: settings.notifyOnStart !== false,
         notificationsEnabled: settings.notificationsEnabled !== false,
+        dailySummaryEnabled: settings.dailySummaryEnabled !== false,
+        dailySummaryTime: pickTime(settings.dailySummaryTime),
+        budgetAlertsEnabled: settings.budgetAlertsEnabled !== false,
+        currency: /^[A-Z]{3}$/.test(String(settings.currency)) ? settings.currency : 'MXN',
       },
+      finance: pickFinance(finance),
       events: upcoming,
       recurring: (Array.isArray(recurring) ? recurring : []).slice(0, MAX_RECURRING).map(pickRecurring),
       updatedAt: new Date().toISOString(),
@@ -70,6 +94,13 @@ export default async function handler(req, res) {
 
     await redis.set(keys.data(userId), JSON.stringify(data), { ex: SUB_TTL });
     await redis.sadd(keys.users, userId);
+
+    let budgetAlerts = [];
+    try {
+      budgetAlerts = await checkBudgetAlerts(redis, userId, data);
+    } catch (budgetErr) {
+      console.error('[sync] Budget alert check failed:', budgetErr);
+    }
 
     let cron;
     try {
@@ -83,6 +114,7 @@ export default async function handler(req, res) {
       success: true,
       events: data.events.length,
       recurring: data.recurring.length,
+      budgetAlerts,
       cron,
     });
   } catch (err) {
