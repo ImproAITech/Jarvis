@@ -12,7 +12,7 @@ const ICONS = {
   calendar: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
   wallet: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>`,
   settings: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
-  send: `<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>`,
+  send: `<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6.5 6.5M12 5l6.5 6.5"/></svg>`,
   plus: `<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>`,
   trash: `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`,
   check: `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
@@ -25,6 +25,12 @@ const ICONS = {
   repeat: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`,
   globe: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
   receipt: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`,
+  eye: `<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  eyeOff: `<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0112 5c6 0 9.5 7 9.5 7a17 17 0 01-2.6 3.5M6.6 6.6C4 8.3 2.5 12 2.5 12S6 19 12 19c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 004.2 4.2"/></svg>`,
+  bolt: `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 3L4 14h7l-1 7 9-11h-7l1-7z"/></svg>`,
+  save: `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4h11l3 3v13H5V4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 4v5h7V4M8 20v-6h8v6"/></svg>`,
+  pulse: `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4"/></svg>`,
+  chevron: `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>`,
   pencil: `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>`
 };
 
@@ -94,6 +100,7 @@ class JarvisApp {
 
   initDOM() {
     const app = document.getElementById('app');
+    document.body.dataset.tab = this.currentTab;
     app.innerHTML = `
       <div class="ambient-glow"></div>
       <div id="toastNotice" class="toast-notice"></div>
@@ -107,9 +114,9 @@ class JarvisApp {
           </div>
           <div class="brand-info">
             <div class="brand-title">
-              Jarvis <span class="badge-ai">AI CORE</span>
+              Jarvis
             </div>
-            <div class="brand-status" id="brandStatus">En línea • iPhone</div>
+            <div class="brand-status" id="brandStatus">en línea</div>
           </div>
         </div>
         <div class="header-actions">
@@ -190,16 +197,20 @@ class JarvisApp {
           <!-- Eventos Programados -->
           <div class="recurring-section">
             <div class="recurring-section-header">
-              <div class="recurring-section-title">
+              <button type="button" class="recurring-toggle" id="recurringToggle" aria-expanded="false" aria-controls="recurringBody">
                 <span class="recurring-icon ui-icon">${ICONS.repeat}</span>
-                <span>Eventos Programados</span>
-              </div>
-              <button class="icon-btn recurring-add-btn" id="btnOpenAddRecurring" title="Agregar evento programado">
+                <span class="recurring-section-title">Eventos Programados</span>
+                <span class="recurring-count" id="recurringCount"></span>
+                <span class="fold-chevron">${ICONS.chevron}</span>
+              </button>
+              <button class="icon-btn recurring-add-btn" id="btnOpenAddRecurring" title="Agregar evento programado" aria-label="Agregar evento programado">
                 ${ICONS.plus}
               </button>
             </div>
-            <p class="recurring-section-hint">Eventos automáticos por mes o por días de la semana (ej. todos los lunes y martes).</p>
-            <div id="recurringEventsList"></div>
+            <div class="recurring-body" id="recurringBody" hidden>
+              <p class="recurring-section-hint">Eventos automáticos por mes o por días de la semana (ej. todos los lunes y martes).</p>
+              <div id="recurringEventsList"></div>
+            </div>
           </div>
         </section>
 
@@ -239,84 +250,9 @@ class JarvisApp {
             </div>
           </div>
 
-          <!-- AI Configuration -->
-          <div class="settings-group">
-            <div class="settings-group-title">Motor de Inteligencia Artificial</div>
-            <div class="settings-card">
-              <div>
-                <label class="field-label">Proveedor de IA</label>
-                <select class="custom-select" id="settingProvider">
-                  <option value="gemini">Google Gemini API (Recomendado - Gratis)</option>
-                  <option value="openai">OpenAI API (ChatGPT)</option>
-                  <option value="local">Asistente Local (Modo sin API Key)</option>
-                </select>
-              </div>
-
-              <div id="geminiKeyGroup">
-                <label class="field-label">
-                  <span>Gemini API Key</span>
-                  <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--accent-cyan); font-size: 11px; text-decoration: none;">Obtener Key Gratis ↗</a>
-                </label>
-                <div style="position:relative; margin-bottom: 6px;">
-                  <input type="text" class="custom-input" id="settingGeminiKey" placeholder="AIzaSy..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="width:100%; padding-right: 44px; font-family: monospace; font-size: 12px; letter-spacing: 0.5px;" />
-                  <button type="button" id="btnToggleKeyVis" title="Mostrar/ocultar key" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-secondary); cursor:pointer; font-size:16px; padding:4px;">👁️</button>
-                </div>
-                <div style="display: flex; gap: 8px; margin-bottom: 6px;">
-                  <button type="button" class="btn-secondary" id="btnTestGeminiKey" style="flex:1; font-size: 12px; white-space: nowrap;">
-                    ⚡ Probar Conexión
-                  </button>
-                  <button type="button" class="btn-primary" id="btnSaveGeminiKeyNow" style="flex:1; font-size: 12px; white-space: nowrap;">
-                    💾 Guardar Key
-                  </button>
-                </div>
-                <div id="geminiKeyStatus" style="font-size: 12px; margin-bottom: 4px; min-height: 16px;"></div>
-                <span class="field-helper">Solo se guarda localmente en tu iPhone. Nunca sale de tu dispositivo.</span>
-              </div>
-
-              <div id="geminiModelGroup">
-                <label class="field-label">Modelo Gemini</label>
-                <select class="custom-select" id="settingGeminiModel">
-                  <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recomendado - Rápido y Preciso)</option>
-                  <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
-                  <option value="gemini-1.5-flash">Gemini 1.5 Flash (Estable)</option>
-                  <option value="gemini-2.5-pro">Gemini 2.5 Pro (Máximo razonamiento)</option>
-                </select>
-              </div>
-
-              <div id="openaiKeyGroup" style="display: none;">
-                <label class="field-label">
-                  <span>OpenAI API Key</span>
-                  <a href="https://platform.openai.com/api-keys" target="_blank" style="color: var(--accent-cyan); font-size: 11px; text-decoration: none;">Crear Key ↗</a>
-                </label>
-                <input type="text" class="custom-input" id="settingOpenaiKey" placeholder="sk-..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="font-family: monospace; font-size: 12px;" />
-              </div>
-
-              <button class="btn-primary" id="btnSaveApiSettings">Guardar Configuración de IA</button>
-            </div>
-          </div>
-
-          <!-- Preferences -->
-          <div class="settings-group">
-            <div class="settings-group-title">Preferencias de Usuario</div>
-            <div class="settings-card">
-              <div>
-                <label class="field-label">Divisa Principal</label>
-                <select class="custom-select" id="settingCurrency">
-                  <option value="MXN">Pesos Mexicanos (MXN $)</option>
-                  <option value="USD">Dólares Americanos (USD $)</option>
-                  <option value="EUR">Euros (EUR €)</option>
-                </select>
-              </div>
-              <div>
-                <label class="field-label">Tu Nombre</label>
-                <input type="text" class="custom-input" id="settingUserName" placeholder="Tu nombre" />
-              </div>
-            </div>
-          </div>
-
           <!-- Notifications & Event Alerts -->
           <div class="settings-group">
-            <div class="settings-group-title">Notificaciones y Alertas de Eventos</div>
+            <div class="settings-group-title">Notificaciones</div>
             <div class="settings-card">
               <div>
                 <label class="field-label">
@@ -378,13 +314,32 @@ class JarvisApp {
                   ${notificationManager.getPermission() === 'granted' ? 'Permiso Concedido ✓' : 'Activar Alertas'}
                 </button>
                 <button type="button" class="btn-secondary" id="btnTestNotification" style="flex: 1; padding: 10px 12px; font-size: 13px;">
-                  Probar Alerta Ahora 🔔
+                  <span class="btn-with-icon">${ICONS.bell}Probar alerta</span>
                 </button>
               </div>
               <button type="button" class="btn-secondary" id="btnPushDiagnostics" style="width: 100%; margin-top: 8px; padding: 10px 12px; font-size: 13px;">
-                Diagnóstico de notificaciones en segundo plano 🩺
+                <span class="btn-with-icon">${ICONS.pulse}Diagnóstico de notificaciones</span>
               </button>
               <pre id="pushDiagOutput" style="display: none; margin-top: 8px; padding: 10px; border-radius: 8px; background: var(--bg-primary); font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text;"></pre>
+            </div>
+          </div>
+
+          <!-- Preferences -->
+          <div class="settings-group">
+            <div class="settings-group-title">Preferencias de Usuario</div>
+            <div class="settings-card">
+              <div>
+                <label class="field-label">Divisa Principal</label>
+                <select class="custom-select" id="settingCurrency">
+                  <option value="MXN">Pesos Mexicanos (MXN $)</option>
+                  <option value="USD">Dólares Americanos (USD $)</option>
+                  <option value="EUR">Euros (EUR €)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Tu Nombre</label>
+                <input type="text" class="custom-input" id="settingUserName" placeholder="Tu nombre" />
+              </div>
             </div>
           </div>
 
@@ -430,7 +385,7 @@ class JarvisApp {
 
           <!-- Widget / Shortcut de iOS -->
           <div class="settings-group">
-            <div class="settings-group-title">⚡ Acceso Rápido al Chat (Shortcut de iOS)</div>
+            <div class="settings-group-title">Acceso Rápido al Chat (Shortcut de iOS)</div>
             <div class="install-card">
               <div style="font-weight: 700; font-size: 14px; color: #FFFFFF; margin-bottom: 2px;">Escríbele a Jarvis desde la pantalla de inicio</div>
               <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;">Crea un Atajo de Apple que pide tu mensaje y abre la app de Jarvis directo al chat.</div>
@@ -461,6 +416,62 @@ class JarvisApp {
               <div style="margin-top: 10px; padding: 8px 10px; background: rgba(255, 255, 255, 0.05); border-radius: 8px; font-size: 11px; color: var(--text-secondary); line-height: 1.5;">
                 ⚠️ La primera vez que ejecutes el atajo, iOS pedirá permiso para <strong>leer el portapapeles</strong>. Toca <strong>"Permitir"</strong> para que Jarvis reciba tu mensaje automáticamente.
               </div>
+            </div>
+          </div>
+
+          <!-- AI Configuration -->
+          <div class="settings-group">
+            <div class="settings-group-title">Inteligencia Artificial</div>
+            <div class="settings-card">
+              <div>
+                <label class="field-label">Proveedor de IA</label>
+                <select class="custom-select" id="settingProvider">
+                  <option value="gemini">Google Gemini API (Recomendado - Gratis)</option>
+                  <option value="openai">OpenAI API (ChatGPT)</option>
+                  <option value="local">Asistente Local (Modo sin API Key)</option>
+                </select>
+              </div>
+
+              <div id="geminiKeyGroup">
+                <label class="field-label">
+                  <span>Gemini API Key</span>
+                  <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--accent-cyan); font-size: 11px; text-decoration: none;">Obtener Key Gratis ↗</a>
+                </label>
+                <div style="position:relative; margin-bottom: 6px;">
+                  <input type="text" class="custom-input" id="settingGeminiKey" placeholder="AIzaSy..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="width:100%; padding-right: 44px; font-family: monospace; font-size: 12px; letter-spacing: 0.5px;" />
+                  <button type="button" id="btnToggleKeyVis" title="Mostrar/ocultar key" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-secondary); cursor:pointer; padding:6px; display:flex;" aria-label="Mostrar u ocultar la key">${ICONS.eye}</button>
+                </div>
+                <div style="display: flex; gap: 8px; margin-bottom: 6px;">
+                  <button type="button" class="btn-secondary" id="btnTestGeminiKey" style="flex:1; font-size: 12px; white-space: nowrap;">
+                    <span class="btn-with-icon">${ICONS.bolt}Probar Conexión</span>
+                  </button>
+                  <button type="button" class="btn-primary" id="btnSaveGeminiKeyNow" style="flex:1; font-size: 12px; white-space: nowrap;">
+                    <span class="btn-with-icon">${ICONS.save}Guardar Key</span>
+                  </button>
+                </div>
+                <div id="geminiKeyStatus" style="font-size: 12px; margin-bottom: 4px; min-height: 16px;"></div>
+                <span class="field-helper">Solo se guarda localmente en tu iPhone. Nunca sale de tu dispositivo.</span>
+              </div>
+
+              <div id="geminiModelGroup">
+                <label class="field-label">Modelo Gemini</label>
+                <select class="custom-select" id="settingGeminiModel">
+                  <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recomendado - Rápido y Preciso)</option>
+                  <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                  <option value="gemini-1.5-flash">Gemini 1.5 Flash (Estable)</option>
+                  <option value="gemini-2.5-pro">Gemini 2.5 Pro (Máximo razonamiento)</option>
+                </select>
+              </div>
+
+              <div id="openaiKeyGroup" style="display: none;">
+                <label class="field-label">
+                  <span>OpenAI API Key</span>
+                  <a href="https://platform.openai.com/api-keys" target="_blank" style="color: var(--accent-cyan); font-size: 11px; text-decoration: none;">Crear Key ↗</a>
+                </label>
+                <input type="text" class="custom-input" id="settingOpenaiKey" placeholder="sk-..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="font-family: monospace; font-size: 12px;" />
+              </div>
+
+              <button class="btn-primary" id="btnSaveApiSettings">Guardar Configuración de IA</button>
             </div>
           </div>
 
@@ -965,6 +976,14 @@ class JarvisApp {
     // Recurring Events modal
     const modalAddRecurring = document.getElementById('modalAddRecurring');
 
+    // Fold / unfold the "Eventos Programados" list
+    document.getElementById('recurringToggle')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      document.getElementById('recurringBody').hidden = !open;
+    });
+
     document.getElementById('btnOpenAddRecurring').addEventListener('click', () => {
       this.openRecurringModal(null);
     });
@@ -1218,7 +1237,7 @@ class JarvisApp {
         this.showToast(`Error: ${err.message}`);
       } finally {
         btnTestGeminiKey.disabled = false;
-        btnTestGeminiKey.textContent = '⚡ Probar Conexión';
+        btnTestGeminiKey.innerHTML = `<span class="btn-with-icon">${ICONS.bolt}Probar Conexión</span>`;
       }
     });
 
@@ -1229,10 +1248,10 @@ class JarvisApp {
       if (!input) return;
       if (input.type === 'text') {
         input.type = 'password';
-        btnToggleKeyVis.textContent = '👁️';
+        btnToggleKeyVis.innerHTML = ICONS.eye;
       } else {
         input.type = 'text';
-        btnToggleKeyVis.textContent = '🙈';
+        btnToggleKeyVis.innerHTML = ICONS.eyeOff;
       }
     });
 
@@ -1369,6 +1388,7 @@ class JarvisApp {
 
   switchTab(tabId) {
     this.currentTab = tabId;
+    document.body.dataset.tab = tabId;
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
     });
@@ -1388,12 +1408,13 @@ class JarvisApp {
     if (!statusEl) return;
 
     if (settings.provider === 'gemini' && settings.apiKey) {
-      statusEl.textContent = 'Gemini 1.5 • En línea';
+      statusEl.textContent = 'en línea';
     } else if (settings.provider === 'openai' && settings.openaiApiKey) {
-      statusEl.textContent = 'GPT-4o Mini • En línea';
+      statusEl.textContent = 'en línea';
     } else {
-      statusEl.textContent = 'Modo Inteligente Local • Listo';
+      statusEl.textContent = 'en línea · modo básico';
     }
+    statusEl.classList.remove('typing');
   }
 
   async handleUserMessage(text) {
@@ -1409,6 +1430,11 @@ class JarvisApp {
 
     // Show typing bubble
     this.showTypingIndicator();
+    const statusEl = document.getElementById('brandStatus');
+    if (statusEl) {
+      statusEl.textContent = 'escribiendo…';
+      statusEl.classList.add('typing');
+    }
 
     try {
       const result = await sendMessageToJarvis(text);
@@ -1433,6 +1459,7 @@ class JarvisApp {
     } finally {
       this.isGenerating = false;
       if (sendBtn) sendBtn.disabled = false;
+      this.updateStatusBadge();
     }
   }
 
@@ -1487,8 +1514,16 @@ class JarvisApp {
     if (!container) return;
 
     const history = store.getChatHistory();
+    let lastDayKey = '';
     container.innerHTML = history.map(msg => {
       const isUser = msg.sender === 'user';
+      const msgDate = new Date(msg.timestamp);
+      const dayKey = msgDate.toDateString();
+      let daySep = '';
+      if (dayKey !== lastDayKey && !isNaN(msgDate)) {
+        lastDayKey = dayKey;
+        daySep = `<div class="chat-day-sep"><span>${this.formatDayLabel(msgDate)}</span></div>`;
+      }
       const time = new Date(msg.timestamp).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
 
       let toolHtml = '';
@@ -1527,7 +1562,7 @@ class JarvisApp {
         `;
       }
 
-      return `
+      return `${daySep}
         <div class="message-row ${isUser ? 'user' : 'jarvis'}">
           ${!isUser ? `<div class="avatar-small">J</div>` : ''}
           <div class="bubble">
@@ -1540,6 +1575,31 @@ class JarvisApp {
     }).join('');
 
     this.scrollToBottom();
+  }
+
+  /** Stable colour per category name (same colour in every view). */
+  categoryColor(name) {
+    const palette = ['#5B9CF6', '#F2A65A', '#4CC38A', '#E5679D', '#A78BFA', '#F5D04C', '#4FC4CF', '#F87171'];
+    // Position in the user's category list → distinct colours for the first 8
+    const idx = store.getExpenseCategories().findIndex(c => c.toLowerCase() === String(name || '').toLowerCase());
+    if (idx >= 0) return palette[idx % palette.length];
+    let h = 0;
+    for (const ch of String(name || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return palette[h % palette.length];
+  }
+
+  /** "Hoy", "Ayer", weekday within the last week, otherwise "12 de diciembre". */
+  formatDayLabel(date) {
+    const startOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const diffDays = Math.round((startOf(new Date()) - startOf(date)) / 86400000);
+    if (diffDays === 0) return 'Hoy';
+    if (diffDays === 1) return 'Ayer';
+    if (diffDays > 1 && diffDays < 7) {
+      const wd = date.toLocaleDateString('es-MX', { weekday: 'long' });
+      return wd.charAt(0).toUpperCase() + wd.slice(1);
+    }
+    const sameYear = date.getFullYear() === new Date().getFullYear();
+    return date.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) });
   }
 
   escapeHtml(str) {
@@ -1670,6 +1730,16 @@ class JarvisApp {
     if (!strip) return;
 
     const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    const allEvents = store.getEvents();
+    const allRecurring = store.getRecurringEvents();
+    const hasEventsOn = (d) => {
+      const key = d.toDateString();
+      if (allEvents.some(e => parseToLocalDate(e.start_time).toDateString() === key)) return true;
+      const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      return allRecurring.some(r => r.recurrence_type === 'weekly_days'
+        ? (Array.isArray(r.days_of_week) ? r.days_of_week : []).includes(d.getDay())
+        : Math.min(r.day_of_month || 1, dim) === d.getDate());
+    };
     let html = '';
     const now = new Date();
     now.setHours(0, 0, 0, 0);
@@ -1686,6 +1756,7 @@ class JarvisApp {
         <div class="date-pill ${isSelected ? 'active' : ''}" data-date="${d.toISOString()}">
           <span class="date-pill-day">${dayName}</span>
           <span class="date-pill-num">${dayNum}</span>
+          <span class="date-pill-dot ${hasEventsOn(d) ? '' : 'empty'}"></span>
         </div>
       `;
     }
@@ -1777,24 +1848,34 @@ class JarvisApp {
       rose: '#f43f5e'
     };
 
+    // "7:00 – 8:00 a.m." (drops the repeated a.m./p.m.)
+    const fmtTime = (iso) => new Date(iso).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+    const fmtRange = (startIso, endIso) => {
+      const a = fmtTime(startIso);
+      if (!endIso || endIso === startIso) return a;
+      const b = fmtTime(endIso);
+      const ma = /^(\S+)\s(.+)$/.exec(a);
+      const mb = /^(\S+)\s(.+)$/.exec(b);
+      return ma && mb && ma[2] === mb[2] ? `${ma[1]} – ${b}` : `${a} – ${b}`;
+    };
+    const sep = '<span class="meta-sep" aria-hidden="true">·</span>';
+
     container.innerHTML = allForDay.map(evt => {
-      const startTime = new Date(evt.start_time).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
-      const endTime = evt.end_time ? new Date(evt.end_time).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) : '';
       const rem = evt.reminder_minutes !== undefined && evt.reminder_minutes !== null ? evt.reminder_minutes : defaultRem;
       let reminderBadge = '';
       if (rem > 0) {
-        let lbl = `${rem} min antes`;
-        if (rem >= 1440) lbl = `${Math.round(rem / 1440)}d antes`;
-        else if (rem >= 60) lbl = `${Math.round(rem / 60)}h antes`;
-        reminderBadge = `<span class="event-reminder-badge" title="Alerta programada con ${lbl}">${ICONS.bell} ${lbl}</span>`;
+        let lbl = `${rem} min`;
+        if (rem >= 1440) lbl = `${Math.round(rem / 1440)} d`;
+        else if (rem >= 60) lbl = `${Math.round(rem / 60)} h`;
+        reminderBadge = `${sep}<span class="meta-rem" title="Aviso ${lbl} antes">${ICONS.bell}${lbl}</span>`;
       } else if (rem === 0) {
-        reminderBadge = `<span class="event-reminder-badge" title="Alerta al comenzar">${ICONS.bell} Al iniciar</span>`;
+        reminderBadge = `${sep}<span class="meta-rem" title="Aviso al comenzar">${ICONS.bell}Al iniciar</span>`;
       }
 
       const accentColor = evt.isRecurring ? (COLOR_VARS[evt.color] || COLOR_VARS.cyan) : '';
       const accentStyle = evt.isRecurring ? `--event-accent: ${accentColor};` : '';
       const recurringBadge = evt.isRecurring
-        ? `<span class="recurring-timeline-badge" style="color:${accentColor};"><span class="ui-icon">${ICONS.repeat}</span>${evt.recurrenceBadge || 'Programado'}</span>`
+        ? `${sep}<span class="meta-rec" title="Se repite: ${evt.recurrenceBadge || 'Programado'}">${ICONS.repeat}${evt.recurrenceBadge || 'Programado'}</span>`
         : '';
 
       return `
@@ -1802,21 +1883,17 @@ class JarvisApp {
           <div class="event-card-header">
             <div class="event-card-title">${this.escapeHtml(evt.title)}</div>
             ${evt.isRecurring
-              ? `<button class="event-edit-recurring-btn" data-id="${evt.id}" title="Editar evento programado" style="color: ${accentColor};">${ICONS.check}</button>`
-              : `<button class="event-delete-btn" data-id="${evt.id}" title="Eliminar evento">${ICONS.trash}</button>`
+              ? `<button class="event-edit-recurring-btn" data-id="${evt.id}" title="Editar evento programado" aria-label="Editar evento programado">${ICONS.pencil}</button>`
+              : `<button class="event-delete-btn" data-id="${evt.id}" title="Eliminar evento" aria-label="Eliminar evento">${ICONS.trash}</button>`
             }
           </div>
-          <div class="event-card-time">
-            <span>${ICONS.clock} ${startTime} ${endTime ? `— ${endTime}` : ''}</span>
+          <div class="event-card-meta">
+            <span class="meta-time">${fmtRange(evt.start_time, evt.end_time)}</span>
+            ${evt.location ? `${sep}<span class="meta-loc">${this.escapeHtml(evt.location)}</span>` : ''}
             ${reminderBadge}
             ${recurringBadge}
           </div>
           ${evt.description ? `<div class="event-card-desc">${this.escapeHtml(evt.description)}</div>` : ''}
-          ${evt.location ? `
-            <div class="event-card-location">
-              ${ICONS.pin} ${this.escapeHtml(evt.location)}
-            </div>
-          ` : ''}
         </div>
       `;
     }).join('');
@@ -1938,6 +2015,8 @@ class JarvisApp {
     if (!container) return;
 
     const events = store.getRecurringEvents();
+    const countEl = document.getElementById('recurringCount');
+    if (countEl) countEl.textContent = events.length ? String(events.length) : '';
 
     const COLOR_VARS = {
       cyan: 'var(--accent-cyan)',
@@ -1958,7 +2037,7 @@ class JarvisApp {
       return;
     }
 
-    container.innerHTML = events.map(r => {
+    const cardHtml = (r) => {
       const color = COLOR_VARS[r.color] || COLOR_VARS.cyan;
       const startH = String(r.start_hour).padStart(2, '0');
       const startM = String(r.start_minute).padStart(2, '0');
@@ -1997,7 +2076,39 @@ class JarvisApp {
           </div>
         </div>
       `;
+    };
+
+    if (!this.foldedRecurringGroups) this.foldedRecurringGroups = new Set();
+    const groups = [
+      { key: 'weekly', label: 'Cada semana', items: events.filter(r => r.recurrence_type === 'weekly_days') },
+      { key: 'monthly', label: 'Cada mes', items: events.filter(r => r.recurrence_type !== 'weekly_days') },
+    ].filter(g => g.items.length > 0);
+
+    container.innerHTML = groups.map(g => {
+      const open = !this.foldedRecurringGroups.has(g.key);
+      return `
+        <div class="recurring-group">
+          <button type="button" class="recurring-group-toggle" data-group="${g.key}" aria-expanded="${open}">
+            <span>${g.label}</span>
+            <span class="recurring-count">${g.items.length}</span>
+            <span class="fold-chevron">${ICONS.chevron}</span>
+          </button>
+          <div class="recurring-group-body" ${open ? '' : 'hidden'}>
+            ${g.items.map(cardHtml).join('')}
+          </div>
+        </div>
+      `;
     }).join('');
+
+    container.querySelectorAll('.recurring-group-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-group');
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        btn.nextElementSibling.hidden = !open;
+        if (open) this.foldedRecurringGroups.delete(key); else this.foldedRecurringGroups.add(key);
+      });
+    });
 
     // Edit handlers
     container.querySelectorAll('.recurring-edit-btn').forEach(btn => {
@@ -2090,7 +2201,7 @@ class JarvisApp {
     const currency = store.getSettings().currency || 'MXN';
 
     if (!this.activeFinancePeriod) {
-      this.activeFinancePeriod = 'general';
+      this.activeFinancePeriod = 'month';
     }
     const isGeneral = this.activeFinancePeriod === 'general';
 
@@ -2143,71 +2254,45 @@ class JarvisApp {
     const activeTxs = isGeneral ? transactions : monthTxs;
     const activeTxCount = activeTxs.length;
 
-    // The secondary "other" balance to show in the comparison banner
-    const otherBalance = isGeneral ? monthBalance : generalBalance;
 
     // Render Hero Card
     const balanceCard = document.getElementById('balanceCard');
     if (balanceCard) {
       const isPositive = activeBalance >= 0;
       balanceCard.innerHTML = `
-        <!-- Period Switcher: General vs Mes -->
+        <!-- Period Switcher: Mes vs Todo -->
         <div class="finance-period-selector" id="financePeriodSelector">
-          <button type="button" class="finance-period-pill ${isGeneral ? 'active' : ''}" data-period="general">
-            <span class="ui-icon">${ICONS.globe}</span> Balance General
-          </button>
-          <button type="button" class="finance-period-pill ${!isGeneral ? 'active' : ''}" data-period="month">
-            <span class="ui-icon">${ICONS.calendar}</span> ${monthName}
-          </button>
+          <button type="button" class="finance-period-pill ${!isGeneral ? 'active' : ''}" data-period="month">${monthName}</button>
+          <button type="button" class="finance-period-pill ${isGeneral ? 'active' : ''}" data-period="general">Todo</button>
         </div>
 
-        <!-- Main Balance -->
-        <div class="balance-label">
-          <span>${isGeneral ? 'Balance General Acumulado' : `Balance de ${monthName} ${currentYear}`}</span>
-          <span class="badge-balance-type ${isGeneral ? '' : 'month'}">${isGeneral ? 'Histórico Total' : 'Mes en curso'}</span>
-        </div>
-        <div class="balance-amount ${isPositive ? 'positive' : 'negative'}">
-          ${formatCurrency(activeBalance, currency)}
+        <!-- Headline: what you've spent -->
+        <div class="balance-label">${isGeneral ? 'Gastado en total' : `Gastado en ${rawMonthName}`}</div>
+        <div class="balance-amount">
+          ${formatCurrency(activeExpense, currency)}
           <span class="balance-currency">${currency}</span>
         </div>
 
-        <!-- Dual Comparison Banner: Shows the other period's metrics at a glance -->
-        <div class="balance-comparison-banner" id="btnToggleBalancePeriod" title="Toca para alternar vista">
-          <div class="comparison-left">
-            <span class="comparison-icon ui-icon">${isGeneral ? ICONS.calendar : ICONS.globe}</span>
-            <span class="comparison-title">${isGeneral ? `Mes actual (${monthName}):` : 'Balance General Acumulado:'}</span>
-          </div>
-          <div class="comparison-right">
-            <span class="comparison-val ${otherBalance >= 0 ? 'positive' : 'negative'}">
-              ${otherBalance >= 0 ? '+' : ''}${formatCurrency(otherBalance, currency)}
-            </span>
-            <span class="comparison-arrow">⇄</span>
-          </div>
-        </div>
-
-        <!-- Pills Row: Ingresos y Gastos -->
+        <!-- Income and balance underneath -->
         <div class="balance-pills-row">
           <div class="summary-pill">
             <div class="pill-icon income">↑</div>
             <div class="pill-info">
-              <span class="pill-label">${isGeneral ? 'Ingresos Totales' : 'Ingresos del Mes'}</span>
+              <span class="pill-label">Ingresos</span>
               <span class="pill-val">${formatCurrency(activeIncome, currency)}</span>
             </div>
           </div>
           <div class="summary-pill">
-            <div class="pill-icon expense">↓</div>
+            <div class="pill-icon ${isPositive ? 'income' : 'expense'}">=</div>
             <div class="pill-info">
-              <span class="pill-label">${isGeneral ? 'Gastos Totales' : 'Gastos del Mes'}</span>
-              <span class="pill-val">${formatCurrency(activeExpense, currency)}</span>
+              <span class="pill-label">Balance</span>
+              <span class="pill-val ${isPositive ? 'positive' : 'negative'}">${isPositive ? '' : '−'}${formatCurrency(Math.abs(activeBalance), currency)}</span>
             </div>
           </div>
         </div>
 
-        <!-- Mini Stats Strip -->
         <div class="balance-stats-mini-row">
           <span class="ui-icon-row"><span class="ui-icon">${ICONS.receipt}</span>${activeTxCount} movimiento${activeTxCount !== 1 ? 's' : ''} ${isGeneral ? 'en total' : 'este mes'}</span>
-          <span>•</span>
-          <span>${isGeneral ? (generalBalance >= 0 ? 'Fondo neto positivo' : 'Déficit acumulado') : (monthBalance >= 0 ? 'Superávit mensual' : 'Déficit mensual')}</span>
         </div>
       `;
 
@@ -2222,11 +2307,6 @@ class JarvisApp {
           }
         });
       });
-
-      document.getElementById('btnToggleBalancePeriod')?.addEventListener('click', () => {
-        this.activeFinancePeriod = isGeneral ? 'month' : 'general';
-        this.renderFinances();
-      });
     }
 
     // Render Category Breakdown
@@ -2236,7 +2316,7 @@ class JarvisApp {
       const expenseCount = activeTxs.filter(t => t.type === 'expense').length;
       if (categories.length === 0) {
         breakdownCard.innerHTML = `
-          <div class="breakdown-title">Distribución de Gastos (${isGeneral ? 'Histórico General' : monthName})</div>
+          <div class="breakdown-title">En qué gastas</div>
           <div style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 12px 0;">
             No hay gastos registrados ${isGeneral ? 'en el historial.' : 'en el mes actual.'}
           </div>
@@ -2250,18 +2330,18 @@ class JarvisApp {
           return `
             <div class="category-bar-row">
               <div class="cat-bar-header">
-                <span class="cat-bar-name">${this.escapeHtml(cat)}</span>
+                <span class="cat-bar-name"><span class="cat-swatch" style="background:${this.categoryColor(cat)};"></span>${this.escapeHtml(cat)}</span>
                 <span class="cat-bar-amt">${formatCurrency(amt, currency)} (${pct}%)</span>
               </div>
               <div class="cat-bar-track">
-                <div class="cat-bar-fill" style="width: ${barWidth}%;"></div>
+                <div class="cat-bar-fill" style="width: ${barWidth}%; background: ${this.categoryColor(cat)};"></div>
               </div>
             </div>
           `;
         }).join('');
 
         breakdownCard.innerHTML = `
-          <div class="breakdown-title">Distribución de Gastos (${isGeneral ? 'Histórico General' : monthName} — ${expenseCount} movimiento${expenseCount !== 1 ? 's' : ''})</div>
+          <div class="breakdown-title">En qué gastas <span class="breakdown-sub">${isGeneral ? 'Todo' : monthName} · ${expenseCount} gasto${expenseCount !== 1 ? 's' : ''}</span></div>
           ${rows}
         `;
       }
@@ -2279,10 +2359,10 @@ class JarvisApp {
       let contentHtml = `
         <div class="category-tabs-bar">
           <button type="button" class="cat-tab-btn ${isExpenseTab ? 'active' : ''}" id="catTabExpense">
-            <span class="cat-dot expense"></span>Gastos y Presupuestos (${expenseCats.length})
+            <span class="cat-dot expense"></span>Gastos (${expenseCats.length})
           </button>
           <button type="button" class="cat-tab-btn ${!isExpenseTab ? 'active' : ''}" id="catTabIncome">
-            <span class="cat-dot income"></span>Categorías de Ingreso (${incomeCats.length})
+            <span class="cat-dot income"></span>Ingresos (${incomeCats.length})
           </button>
         </div>
       `;

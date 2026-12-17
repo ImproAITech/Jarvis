@@ -743,3 +743,163 @@ input, textarea { caret-color: #FFFFFF; }
     transition-duration: 1ms !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Ease-of-use pass (2026-12): chat header, day separators, compact agenda,
+   foldable recurring list, simpler finance hero, motion.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+.brand-status { transition: color 150ms ease-out; }
+.brand-status.typing { color: var(--accent-emerald); }
+/* The chat box has its own mic; keep the header one for the other tabs */
+body[data-tab="chat"] #btnQuickMic { display: none; }
+
+/* ── Chat: send button + day separators ─────────────────────────────── */
+.btn-send svg { width: 20px; height: 20px; }
+.chat-day-sep {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 6px;
+}
+.chat-day-sep span {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+/* ── Agenda: dots on days with events ───────────────────────────────── */
+.date-pill { gap: 2px; height: auto; min-height: 62px; }
+.date-pill-dot {
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  min-height: 5px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  margin-top: 2px;
+}
+.date-pill-dot.empty { visibility: hidden; }
+.date-pill.active .date-pill-dot { background: var(--on-accent); }
+
+/* ── Agenda: one-line event meta ────────────────────────────────────── */
+.event-card-header { align-items: flex-start; }
+.event-card-header button svg { width: 18px; height: 18px; }
+.event-edit-recurring-btn { color: var(--text-secondary); }
+.event-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.event-card-meta .meta-time { color: var(--text-primary); font-weight: 500; }
+.event-card-meta .meta-sep { color: var(--text-muted); }
+.event-card-meta .meta-rem,
+.event-card-meta .meta-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.event-card-meta svg { width: 13px; height: 13px; flex-shrink: 0; }
+.event-card-desc { margin-top: 6px; color: var(--text-secondary); }
+
+/* ── Agenda: foldable "Eventos Programados" ─────────────────────────── */
+.recurring-section-header { gap: 8px; margin-bottom: 0; }
+.recurring-toggle,
+.recurring-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 44px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.recurring-toggle .recurring-section-title { font-size: 15px; }
+.recurring-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.recurring-count:empty { display: none; }
+.fold-chevron {
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--text-muted);
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[aria-expanded="true"] > .fold-chevron { transform: rotate(90deg); }
+.recurring-body { padding-top: 4px; }
+.recurring-group + .recurring-group { margin-top: 6px; }
+.recurring-group-toggle {
+  width: 100%;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.recurring-group-body { display: flex; flex-direction: column; gap: 8px; padding-bottom: 6px; }
+.recurring-body[hidden],
+.recurring-group-body[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .recurring-toggle:hover .fold-chevron,
+  .recurring-group-toggle:hover .fold-chevron { color: var(--text-primary); }
+}
+.recurring-toggle:active,
+.recurring-group-toggle:active { opacity: 0.6; }
+
+/* ── Finance hero: spending first ───────────────────────────────────── */
+.finance-period-selector { display: inline-flex; }
+.finance-period-pill { padding: 7px 16px; }
+.balance-label {
+  display: block;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+.balance-amount { margin: 2px 0 14px; }
+.pill-val.positive { color: var(--accent-emerald); }
+.pill-val.negative { color: var(--accent-rose); }
+.balance-stats-mini-row { justify-content: flex-start; }
+
+.breakdown-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.breakdown-sub { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.cat-bar-name { display: inline-flex; align-items: center; gap: 8px; }
+.cat-swatch { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Buttons with a line icon instead of an emoji ───────────────────── */
+.btn-with-icon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-with-icon svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ── Motion: tab fade, sheets slide up ──────────────────────────────── */
+@keyframes jarvis-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes jarvis-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.tab-panel.active { animation: jarvis-fade-in 160ms ease-out; }
+.modal-backdrop.active { animation: jarvis-fade-in 200ms ease-out; }
+.modal-backdrop.active .modal-sheet { animation: jarvis-sheet-up 320ms cubic-bezier(0.32, 0.72, 0, 1); }
